@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>清酒酒藏見學中日語字典 (Sake Brewery Glossary)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              800: '#1e2942',
+              900: '#1b2a4a',
+              950: '#10192d',
+            },
+            amber: {
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+    
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar for Horizontal Categories */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Furigana Ruby Styling */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.65em;
+      color: #d97706;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* Card Transition Animation */
+    .slide-enter-next {
+      animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide-enter-prev {
+      animation: slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Sound Wave Playing Animation */
+    .sound-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .sound-wave span {
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background-color: currentColor;
+      border-radius: 2px;
+      animation: wave 1s ease-in-out infinite;
+    }
+    .sound-wave span:nth-child(2) { animation-delay: 0.2s; }
+    .sound-wave span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 16px; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-600/30 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl shadow-inner">
+          <i class="fa-solid font-bold fa-wine-bottle"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-wide text-white leading-tight">清酒酒藏見學字典</h1>
+          <p class="text-xs text-amber-400/90 font-medium">Sake Brewery Tour Glossary (3字/頁)</p>
+        </div>
+      </div>
+      
+      <!-- Bookmark Filter Toggle -->
+      <button id="bookmarkToggleBtn" onclick="toggleBookmarkFilter()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 hover:bg-navy-950 border border-slate-700 text-slate-200 transition">
+        <i id="bookmarkIcon" class="fa-regular fa-star text-amber-400"></i>
+        <span id="bookmarkText">收藏 (<span id="bookmarkCount">0</span>)</span>
+      </button>
+    </div>
+
+    <!-- Real-time Search Bar -->
+    <div class="max-w-3xl mx-auto px-4 pb-3">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          oninput="handleSearch()"
+          placeholder="搜尋中文、日文漢字、假名或 Romaji..."
+          class="w-full bg-slate-800/80 text-slate-100 placeholder-slate-400 text-xs sm:text-sm pl-10 pr-9 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+        >
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs p-1">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="border-t border-slate-800/80 bg-navy-950/60">
+      <div class="max-w-3xl mx-auto px-2">
+        <div id="categoryContainer" class="flex overflow-x-auto no-scrollbar py-2 space-x-1.5 text-xs font-medium px-2">
+          <!-- Dynamically populated category buttons -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Bar & Status Bar -->
+  <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[138px] z-20">
+    <div class="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between text-xs text-slate-600">
+      <div class="flex items-center space-x-2">
+        <span id="resultCountBadge" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold border border-slate-200">
+          共 0 個詞彙
+        </span>
+        <span id="currentFilterLabel" class="text-amber-700 font-medium hidden sm:inline-block">
+          ● 全部
+        </span>
+      </div>
+
+      <!-- Page Indicator Badge -->
+      <div class="flex items-center space-x-2">
+        <span class="font-semibold text-slate-700">第 <span id="currentPageNum" class="text-amber-600 font-bold">1</span> / <span id="totalPagesNum">1</span> 頁</span>
+      </div>
+    </div>
+
+    <!-- Top Progress Line -->
+    <div class="w-full bg-slate-200 h-1">
+      <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-amber-600 h-1 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- Main Flashcard Container (3 items per page) -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 mb-24">
+    <!-- Touch Swipe Area -->
+    <div id="cardSwipeWrapper" class="space-y-4 min-h-[420px]">
+      <!-- 3 Vocabulary Cards will render here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
+      <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400 text-2xl">
+        <i class="fa-solid fa-book-open"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-700 mb-1">查無符合的清酒詞彙</h3>
+      <p class="text-xs text-slate-500 mb-4">請嘗試更換關鍵字或切換至其他分類標籤</p>
+      <button onclick="resetFilters()" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-semibold hover:bg-navy-800 transition shadow">
+        重設搜尋與篩選
+      </button>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Navigation Controls -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg z-30 py-2.5 px-4">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      
+      <!-- Previous Button -->
+      <button 
+        id="prevBtn" 
+        onclick="prevPage()"
+        class="flex-1 max-w-[150px] flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm active:scale-95"
+      >
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+        <span>上一頁</span>
+      </button>
+
+      <!-- Center Page Selector Dropdown -->
+      <div class="flex items-center space-x-1">
+        <select 
+          id="pageSelect" 
+          onchange="jumpToPage(this.value)" 
+          class="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-2 py-2 focus:outline-none focus:border-amber-500 text-center cursor-pointer"
+        >
+          <!-- Options populated dynamically -->
+        </select>
+      </div>
+
+      <!-- Next Button -->
+      <button 
+        id="nextBtn" 
+        onclick="nextPage()"
+        class="flex-1 max-w-[150px] flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-navy-900 text-white font-semibold text-xs sm:text-sm hover:bg-navy-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md active:scale-95"
+      >
+        <span>下一頁</span>
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center space-x-2">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-amber-400"></i>
+    <span id="toastMsg">提示訊息</span>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // Comprehensive Sake Vocabulary Data (44 items across 6 categories)
+    const sakeGlossaryData = [
+      // 1. 靈魂人物與指標 (People & Metrics)
+      {
+        id: "p1",
+        cat: "people",
+        categoryName: "靈魂人物與指標",
+        zh: "藏元 / 藏主",
+        kanji: "蔵元",
+        kana: "くらもと",
+        romaji: "Kuramoto",
+        speechText: "蔵元、くらもと",
+        desc: "清酒酒廠（酒藏）的經營者、擁有者或代表家族。負責維護酒藏傳統、經營策略與酒廠營運方針。"
+      },
+      {
+        id: "p2",
+        cat: "people",
+        categoryName: "靈魂人物與指標",
+        zh: "杜氏",
+        kanji: "杜氏",
+        kana: "とうじ",
+        romaji: "Tōji",
+        speechText: "杜氏、とうじ",
+        desc: "酒藏中的最高釀酒總指揮（總釀酒師）。決定全廠清酒的風味路線、酒質風格與配方調配。"
+      },
+      {
+        id: "p3",
+        cat: "people",
+        categoryName: "靈魂人物與指標",
+        zh: "藏人",
+        kanji: "蔵人",
+        kana: "くらうど / くらびと",
+        romaji: "Kurabito",
+        speechText: "蔵人、くらうど",
+        desc: "在杜氏領導下，親身參與洗米、製麴、發酵、壓榨等酒藏實際釀造作業的專業技術團隊成員。"
+      },
+      {
+        id: "p4",
+        cat: "people",
+        categoryName: "靈魂人物與指標",
+        zh: "精米步合",
+        kanji: "精米歩合",
+        kana: "せいまいぶあい",
+        romaji: "Seimai Buai",
+        speechText: "精米歩合、せいまいぶあい",
+        desc: "白米經研磨後所「剩下」的重量百分比。例如精米步合 40%，代表磨掉了外層 60% 的蛋白質與油脂，極大化保留中心澱粉。"
+      },
+
+      // 2. 原材料與酒米 (Materials & Rice)
+      {
+        id: "m1",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "酒米 / 酒造好適米",
+        kanji: "酒造好適米",
+        kana: "しゅぞうこうてきまい",
+        romaji: "Shuzō Kōtekimai",
+        speechText: "酒造好適米、しゅぞうこうてきまい",
+        desc: "專用於釀造清酒的高級米品種。顆粒較一般食用米大，中心心白明顯，吸水性強且易於米麴菌深層繁殖。"
+      },
+      {
+        id: "m2",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "心白",
+        kanji: "心白",
+        kana: "しんぱく",
+        romaji: "Shinpaku",
+        speechText: "心白、しんぱく",
+        desc: "酒米中心呈不透明乳白色的澱粉結晶組織。結構疏鬆多孔，利於麴菌絲侵入將澱粉糖化。"
+      },
+      {
+        id: "m3",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "伏流水 / 釀造水",
+        kanji: "伏流水",
+        kana: "ふくりゅうすい",
+        romaji: "Fukuryūsui",
+        speechText: "伏流水、ふくりゅうすい",
+        desc: "釀酒使用的地下天然泉水。硬水（礦物質多）釀出酒質剛勁俐落（男酒）；軟水釀出質地柔順綿密（女酒）。"
+      },
+      {
+        id: "m4",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "米麴",
+        kanji: "米麹",
+        kana: "こめこうじ",
+        romaji: "Kome-kōji",
+        speechText: "米麹、こめこうじ",
+        desc: "將麴菌蒸植於熟白米上培育出的靈魂原料。釋放澱粉分解酵素，將米澱粉轉化為酵母所需的葡萄糖。"
+      },
+      {
+        id: "m5",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "黃麴菌",
+        kanji: "黄麹菌",
+        kana: "きこうじきん",
+        romaji: "Ki-kōjikin",
+        speechText: "黄麹菌、きこうじきん",
+        desc: "日本清酒釀造最主要採用的麴菌品種。能產生優雅的果香與豐沛的酵素力。"
+      },
+      {
+        id: "m6",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "清酒酵母",
+        kanji: "清酒酵母",
+        kana: "せいしゅこうぼ",
+        romaji: "Seishu-kōbo",
+        speechText: "清酒酵母、せいしゅこうぼ",
+        desc: "將葡萄糖發酵轉化為酒精與芳香酯類（吟釀香）的微觀靈魂微生物。"
+      },
+      {
+        id: "m7",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "釀造酒精",
+        kanji: "醸造アルコール",
+        kana: "じょうぞうアルコール",
+        romaji: "Jōzō Aruko-ru",
+        speechText: "醸造アルコール、じょうぞうアルコール",
+        desc: "以甘蔗等天然原料發酵蒸餾的純高濃度食用酒精。在吟釀或本釀造中適量添加可提昇香氣與口感俐落度。"
+      },
+      {
+        id: "m8",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "酒粕",
+        kanji: "酒粕",
+        kana: "さけかす",
+        romaji: "Sakekasu",
+        speechText: "酒粕、さけかす",
+        desc: "壓榨醪（Moromi）過濾出清酒後所留下的固體米粕殘渣。富含蛋白質與維生素，常用於漬物與料理。"
+      },
+      {
+        id: "m9",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "山田錦",
+        kanji: "山田錦",
+        kana: "やまだにしき",
+        romaji: "Yamada Nishiki",
+        speechText: "山田錦、やまだにしき",
+        desc: "被譽為「酒米之王」（主要產於兵庫縣）。心白大且吸水均勻，能釀造出香氣華麗、品質極緻的大吟釀。"
+      },
+      {
+        id: "m10",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "雄町",
+        kanji: "雄町",
+        kana: "おまち",
+        romaji: "Omachi",
+        speechText: "雄町、おまち",
+        desc: "最古老的原生純種酒米（主要產於岡山縣）。酒體厚實豐潤、旨味濃郁且帶有強烈的野性個性。"
+      },
+      {
+        id: "m11",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "五百萬石",
+        kanji: "五百万石",
+        kana: "ごひゃくまんごく",
+        romaji: "Gohyakumangoku",
+        speechText: "五百万石、ごひゃくまんごく",
+        desc: "北陸地區（石川、新潟等）代表性酒米。釀出的清酒質地極度清澈通透，極具「淡麗辛口」特色。"
+      },
+      {
+        id: "m12",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "美山錦",
+        kanji: "美山錦",
+        kana: "みやまにしき",
+        romaji: "Miyama Nishiki",
+        speechText: "美山錦、みやまにしき",
+        desc: "主要產於長野與東北耐寒地區。釀造出來的酒風俐落乾淨、質地爽脆中帶有輕快節奏。"
+      },
+      {
+        id: "m13",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "出羽燦燦",
+        kanji: "出羽燦々",
+        kana: "でわさんさん",
+        romaji: "Dewasansan",
+        speechText: "出羽燦々、でわさんさん",
+        desc: "山形縣歷時多年培育的靈魂酒米。酒質圓潤柔和、散發出清新而爽朗的水果香氣。"
+      },
+      {
+        id: "m14",
+        cat: "materials",
+        categoryName: "原材料與酒米",
+        zh: "越淡麗",
+        kanji: "越淡麗",
+        kana: "こしたんれい",
+        romaji: "Koshitanrei",
+        speechText: "越淡麗、こしたんれい",
+        desc: "新潟縣結合「山田錦」與「五百萬石」優點育成的頂級酒米，專門用於製造高級吟釀酒。"
+      },
+
+      // 3. 各種酛法 (Moto / Starters)
+      {
+        id: "mo1",
+        cat: "moto",
+        categoryName: "各種酛法",
+        zh: "速釀酛",
+        kanji: "速醸酛",
+        kana: "そくじょうもと",
+        romaji: "Sokujō-moto",
+        speechText: "速醸酛、そくじょうもと",
+        desc: "現代主流釀造法（佔全日本九成以上）。人工直接加入高純度乳酸打造抑菌環境，僅需約 14 天，酒質乾淨爽俐。"
+      },
+      {
+        id: "mo2",
+        cat: "moto",
+        categoryName: "各種酛法",
+        zh: "高溫糖化酛",
+        kanji: "高温糖化酛",
+        kana: "こうおんとうかもと",
+        romaji: "Kōon Tōka-moto",
+        speechText: "高温糖化酛、こうおんとうかもと",
+        desc: "將米與麴加熱至 55℃~60℃ 進行快速糖化兼高溫殺菌，冷卻後加乳酸與酵母。培育僅需 7-10 天，極度純淨無雜味。"
+      },
+      {
+        id: "mo3",
+        cat: "moto",
+        categoryName: "各種酛法",
+        zh: "生酛",
+        kanji: "生酛",
+        kana: "きもと",
+        romaji: "Kimoto",
+        speechText: "生酛、きもと",
+        desc: "最古老傳統自然育菌法。藏人深夜手持木棒搗米（山卸），依靠環境中自然乳酸菌發酵 30 天，酒體厚實、酸度扎實。"
+      },
+      {
+        id: "mo4",
+        cat: "moto",
+        categoryName: "各種酛法",
+        zh: "山廢 (山卸廢止酛)",
+        kanji: "山廃",
+        kana: "やまはい",
+        romaji: "Yamahai",
+        speechText: "山廃、やまはい",
+        desc: "廢除物理搗米（山卸）的傳統生酛法。利用水溫控制讓米麴自動溶解，保留濃郁複雜的穀物與天然酸度。"
+      },
+      {
+        id: "mo5",
+        cat: "moto",
+        categoryName: "各種酛法",
+        zh: "菩提酛 / 水酛",
+        kanji: "菩提酛 / 水酛",
+        kana: "ぼだいもと / みずもと",
+        romaji: "Bodaimoto / Mizumoto",
+        speechText: "菩提酛、ぼだいもと",
+        desc: "源自室町時代奈良菩提山正曆寺的古老工藝。利用生米浸泡發酵的「酸水」培育酒母，呈現可爾必思般甜酸乳酸感。"
+      },
+
+      // 4. 壓榨階段與工藝 (Pressing / Shibori)
+      {
+        id: "s1",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "荒走",
+        kanji: "荒走り",
+        kana: "あらばしり",
+        romaji: "Arabashiri",
+        speechText: "荒走り、あらばしり",
+        desc: "壓榨時未加外力、僅憑醪自身重力流出的首段酒液。帶微濁、新鮮氣泡感與野生張力。"
+      },
+      {
+        id: "s2",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "中取 / 中汲",
+        kanji: "中取り / 中汲み",
+        kana: "なかどり / なかぐみ",
+        romaji: "Nakadori / Nakagumi",
+        speechText: "中取り、なかどり",
+        desc: "荒走後穩定加壓流出的中段酒液。香氣最純淨、酸甜與酒體平衡度最高，全國鑑評會參賽酒多選此段。"
+      },
+      {
+        id: "s3",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "責",
+        kanji: "責め",
+        kana: "せめ",
+        romaji: "Seme",
+        speechText: "責め、せめ",
+        desc: "壓榨最後階段施加高壓萃出的末段酒液。酒精濃度與萃取物最高，風味濃郁複雜帶骨幹。"
+      },
+      {
+        id: "s4",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "袋吊 / 滴酒",
+        kanji: "袋吊り / 雫酒",
+        kana: "ふくろづり / しずくざけ",
+        romaji: "Fukuroduri / Shizukazake",
+        speechText: "袋吊り、ふくろづり",
+        desc: "將酒醪裝布袋懸掛，不施加外力、僅靠自然重力一滴滴滴下的頂級萃取工藝。"
+      },
+      {
+        id: "s5",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "斗瓶圍",
+        kanji: "斗瓶囲い",
+        kana: "とびんかこい",
+        romaji: "Tobingakoi",
+        speechText: "斗瓶囲い、とびんかこい",
+        desc: "將袋吊滴出的精華酒液分裝於 18 公升玻璃斗瓶（Tobin）中，於極低溫下獨立熟成控管。"
+      },
+      {
+        id: "s6",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "槽壓",
+        kanji: "槽搾り",
+        kana: "ふねしぼり",
+        romaji: "Funashibori",
+        speechText: "槽搾り、ふねしぼり",
+        desc: "將酒醪裝袋後層層疊放於木製或金屬長方形「槽（Fune）」中，由上方緩慢溫和施壓的傳統法。"
+      },
+      {
+        id: "s7",
+        cat: "shibori",
+        categoryName: "壓榨階段與工藝",
+        zh: "藪田式 (自動壓榨機)",
+        kanji: "自動圧搾機 / 藪田式",
+        kana: "やぶたしき",
+        romaji: "Yabuta-shiki",
+        speechText: "藪田式、やぶたしき",
+        desc: "現代最普及的手風琴狀密閉式壓榨機。壓榨效率極高，且能在壓榨過程有效隔絕空氣防止氧化。"
+      },
+
+      // 5. 設備與釀造工程 (Equipment & Steps)
+      {
+        id: "e1",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "精米",
+        kanji: "精米",
+        kana: "せいまい",
+        romaji: "Seimai",
+        speechText: "精米、せいまい",
+        desc: "使用高速旋轉精米機磨去玄米外層蛋白質與脂肪的工藝工程。"
+      },
+      {
+        id: "e2",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "洗米 / 浸漬",
+        kanji: "洗米 / 浸漬",
+        kana: "せんまい / しんせき",
+        romaji: "Senmai / Shinseki",
+        speechText: "洗米、せんまい",
+        desc: "洗去白米表面糠粉並精確掌握吸水時間（高精米米粒吸水極快，需秒錶計時）。"
+      },
+      {
+        id: "e3",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "蒸米",
+        kanji: "蒸米",
+        kana: "むしまい / じょうまい",
+        romaji: "Mushimai / Jōmai",
+        speechText: "蒸米、むしまい",
+        desc: "用高溫蒸汽將白米蒸熟，使澱粉α化。理想蒸米狀態為「外硬內軟（外硬内軟）」。"
+      },
+      {
+        id: "e4",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "甑（蒸釜）",
+        kanji: "甑",
+        kana: "こしき",
+        romaji: "Koshiki",
+        speechText: "甑、こしき",
+        desc: "傳統用於高溫蒸米的圓形大蒸籠設備（現代亦有自動化金屬連續蒸米機）。"
+      },
+      {
+        id: "e5",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "麴室",
+        kanji: "麹室",
+        kana: "こうじむろ",
+        romaji: "Kōjimuro",
+        speechText: "麹室、こうじむろ",
+        desc: "保持高溫高濕（約 30℃~35℃）專門培養米麴的無菌木室，全程培育約需 48 小時。"
+      },
+      {
+        id: "e6",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "製麴",
+        kanji: "製麹 / 麹造り",
+        kana: "せいきく / こうじづくり",
+        romaji: "Seikiku / Kōji-zukuri",
+        speechText: "製麹、せいきく",
+        desc: "在麴室中將黃麴菌孢子均勻撒在蒸米上培養的關鍵釀造工藝。"
+      },
+      {
+        id: "e7",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "三段仕込",
+        kanji: "三段仕込み",
+        kana: "さんだんじこみ",
+        romaji: "Sandan-jikomi",
+        speechText: "三段仕込み、さんだんじこみ",
+        desc: "分三天三階段（初添、仲添、留添）逐步投入蒸米、米麴與水，控制酸度以防止雜菌繁殖。"
+      },
+      {
+        id: "e8",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "醪 (酒醪)",
+        kanji: "醪",
+        kana: "もろみ",
+        romaji: "Moromi",
+        speechText: "醪、もろみ",
+        desc: "米、米麴、水與酒母混合後在發酵槽中進行發酵的乳白色黏稠酒液。"
+      },
+      {
+        id: "e9",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "上槽 / 火入",
+        kanji: "上槽 / 火入れ",
+        kana: "じょうそう / ひいれ",
+        romaji: "Jōsō / Hi-ire",
+        speechText: "火入れ、ひいれ",
+        desc: "上槽即壓榨；火入即約 60℃~65℃ 低溫加熱殺菌。未經過火入處理由此稱為「生酒（Namazake）」"
+      },
+      {
+        id: "e10",
+        cat: "equipment",
+        categoryName: "設備與釀造工程",
+        zh: "杉玉 (酒林)",
+        kanji: "杉玉 / 酒林",
+        kana: "すぎだま / さかばやし",
+        romaji: "Sugidama / Sakabayashi",
+        speechText: "杉玉、すぎだま",
+        desc: "藏元門口懸掛的杉葉球。每年新酒壓榨上市懸掛綠色新球，隨時間變為棕色代表酒款逐漸熟成。"
+      },
+
+      // 6. 現場導覽用語 (Tour Phrases)
+      {
+        id: "t1",
+        cat: "tour",
+        categoryName: "現場導覽用語",
+        zh: "目前正在發酵中",
+        kanji: "ただいま発酵中です",
+        kana: "ただいまはっこうちゅうです",
+        romaji: "Tadaima hakkō chū desu",
+        speechText: "ただいま発酵中です",
+        desc: "參觀發酵槽區時，導覽人員介紹發酵槽內酵母運作狀況常聽到的句型。"
+      },
+      {
+        id: "t2",
+        cat: "tour",
+        categoryName: "現場導覽用語",
+        zh: "剛壓榨出來的新酒",
+        kanji: "絞りたて",
+        kana: "しぼりたて",
+        romaji: "Shiboritate",
+        speechText: "絞りたて、しぼりたて",
+        desc: "指季節限定、剛從壓榨機榨出未經過長時間陳放的新鮮酒款，帶微氣泡感與新鮮果香。"
+      },
+      {
+        id: "t3",
+        cat: "tour",
+        categoryName: "現場導覽用語",
+        zh: "無濾過生原酒",
+        kanji: "無濾過生原酒",
+        kana: "むろかなまげんしゅ",
+        romaji: "Muroka Nama Genshu",
+        speechText: "無濾過生原酒、むろかなまげんしゅ",
+        desc: "未過濾（無濾過）、未加熱殺菌（生酒）、未加水稀釋（原酒）的三重原始純粹口感清酒。"
+      },
+      {
+        id: "t4",
+        cat: "tour",
+        categoryName: "現場導覽用語",
+        zh: "釀造水 / 仕込み水",
+        kanji: "仕込み水",
+        kana: "しこみみず",
+        romaji: "Shikomi-mizu",
+        speechText: "仕込み水、しこみみず",
+        desc: "酒藏釀酒直接使用的天然水。見學現場常設有汲水區供遊客品嚐原汁原味的水源。"
+      }
+    ];
+
+    // App State Management
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let isBookmarkOnly = false;
+    let bookmarks = new Set(JSON.parse(localStorage.getItem('sake_bookmarks') || '[]'));
+    let filteredList = [...sakeGlossaryData];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 3;
+    let speechSynth = window.speechSynthesis;
+    let playingItemId = null;
+
+    // Categories Configuration
+    const categories = [
+      { id: 'all', name: '全部', icon: 'fa-layer-group' },
+      { id: 'people', name: '靈魂人物與指標', icon: 'fa-user-gear' },
+      { id: 'materials', name: '原材料與酒米', icon: 'fa-wheat-awn' },
+      { id: 'moto', name: '各種酛法', icon: 'fa-flask' },
+      { id: 'shibori', name: '壓榨階段與工藝', icon: 'fa-filter' },
+      { id: 'equipment', name: '設備與釀造工程', icon: 'fa-gears' },
+      { id: 'tour', name: '現場導覽用語', icon: 'fa-comments' },
+    ];
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategoryTabs();
+      updateBookmarksCountUI();
+      applyFiltersAndRender();
+      setupSwipeEvents();
+      setupKeyboardEvents();
+    });
+
+    // Render Category Tabs
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = categories.map(cat => {
+        const count = getCategoryCount(cat.id);
+        const isActive = currentCategory === cat.id && !isBookmarkOnly;
+        return `
+          <button 
+            onclick="selectCategory('${cat.id}')"
+            class="px-3 py-1.5 rounded-full flex items-center space-x-1.5 transition whitespace-nowrap text-xs font-semibold ${
+              isActive 
+                ? 'bg-amber-500 text-slate-950 shadow-md scale-105' 
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
+            }"
+          >
+            <i class="fa-solid ${cat.icon} text-[11px]"></i>
+            <span>${cat.name}</span>
+            <span class="ml-1 text-[10px] opacity-75 bg-slate-900/40 px-1.5 py-0.2 rounded-full font-mono">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getCategoryCount(catId) {
+      if (catId === 'all') return sakeGlossaryData.length;
+      return sakeGlossaryData.filter(item => item.cat === catId).length;
+    }
+
+    // Category Selection
+    function selectCategory(catId) {
+      currentCategory = catId;
+      isBookmarkOnly = false;
+      document.getElementById('bookmarkToggleBtn').classList.remove('bg-amber-500', 'text-slate-950');
+      document.getElementById('bookmarkToggleBtn').classList.add('bg-navy-800', 'text-slate-200');
+      document.getElementById('bookmarkIcon').className = 'fa-regular fa-star text-amber-400';
+
+      renderCategoryTabs();
+      applyFiltersAndRender(true);
+    }
+
+    // Search Handler
+    function handleSearch() {
+      searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', searchQuery === '');
+      applyFiltersAndRender(true);
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      applyFiltersAndRender(true);
+    }
+
+    // Bookmark Toggle
+    function toggleBookmarkFilter() {
+      isBookmarkOnly = !isBookmarkOnly;
+      const btn = document.getElementById('bookmarkToggleBtn');
+      const icon = document.getElementById('bookmarkIcon');
+      
+      if (isBookmarkOnly) {
+        btn.classList.remove('bg-navy-800', 'text-slate-200');
+        btn.classList.add('bg-amber-500', 'text-slate-950');
+        icon.className = 'fa-solid fa-star text-slate-950';
+        showToast('切換至：我的收藏');
+      } else {
+        btn.classList.remove('bg-amber-500', 'text-slate-950');
+        btn.classList.add('bg-navy-800', 'text-slate-200');
+        icon.className = 'fa-regular fa-star text-amber-400';
+      }
+
+      renderCategoryTabs();
+      applyFiltersAndRender(true);
+    }
+
+    function toggleItemBookmark(id, event) {
+      event.stopPropagation();
+      if (bookmarks.has(id)) {
+        bookmarks.delete(id);
+        showToast('已移除收藏');
+      } else {
+        bookmarks.add(id);
+        showToast('已加入收藏 ⭐️');
+      }
+      localStorage.setItem('sake_bookmarks', JSON.stringify([...bookmarks]));
+      updateBookmarksCountUI();
+
+      if (isBookmarkOnly) {
+        applyFiltersAndRender();
+      } else {
+        renderCurrentPageCards();
+      }
+    }
+
+    function updateBookmarksCountUI() {
+      document.getElementById('bookmarkCount').innerText = bookmarks.size;
+    }
+
+    // Main Filter Logic
+    function applyFiltersAndRender(resetPage = false) {
+      filteredList = sakeGlossaryData.filter(item => {
+        // Category Filter
+        if (!isBookmarkOnly && currentCategory !== 'all' && item.cat !== currentCategory) {
+          return false;
+        }
+
+        // Bookmark Filter
+        if (isBookmarkOnly && !bookmarks.has(item.id)) {
+          return false;
+        }
+
+        // Search Query Matching
+        if (searchQuery !== '') {
+          const matchZh = item.zh.toLowerCase().includes(searchQuery);
+          const matchKanji = item.kanji.toLowerCase().includes(searchQuery);
+          const matchKana = item.kana.toLowerCase().includes(searchQuery);
+          const matchRomaji = item.romaji.toLowerCase().includes(searchQuery);
+          const matchDesc = item.desc.toLowerCase().includes(searchQuery);
+          return matchZh || matchKanji || matchKana || matchRomaji || matchDesc;
+        }
+
+        return true;
+      });
+
+      if (resetPage) {
+        currentPage = 1;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filteredList.length / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+      }
+
+      updateStatusHeader(totalPages);
+      renderCurrentPageCards();
+      updateNavigationUI(totalPages);
+    }
+
+    function updateStatusHeader(totalPages) {
+      document.getElementById('resultCountBadge').innerText = `共 ${filteredList.length} 個詞彙`;
+      
+      let labelText = "● 全部";
+      if (isBookmarkOnly) {
+        labelText = "★ 我的收藏";
+      } else {
+        const matchedCat = categories.find(c => c.id === currentCategory);
+        if (matchedCat) labelText = `● ${matchedCat.name}`;
+      }
+      document.getElementById('currentFilterLabel').innerText = labelText;
+
+      document.getElementById('currentPageNum').innerText = filteredList.length > 0 ? currentPage : 0;
+      document.getElementById('totalPagesNum').innerText = totalPages;
+
+      // Progress Bar percentage
+      const progressPercent = filteredList.length > 0 ? (currentPage / totalPages) * 100 : 0;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+    }
+
+    // Render 3 Cards for Current Page
+    function renderCurrentPageCards(animationClass = 'slide-enter-next') {
+      const container = document.getElementById('cardSwipeWrapper');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filteredList.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = filteredList.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+      container.className = `space-y-4 min-h-[420px] ${animationClass}`;
+
+      container.innerHTML = pageItems.map((item, index) => {
+        const isBookmarked = bookmarks.has(item.id);
+        const itemGlobalIndex = startIndex + index + 1;
+        const isPlaying = playingItemId === item.id;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition relative group">
+            <!-- Card Header: Category & Number Badge -->
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-navy-900 text-amber-400 border border-navy-800">
+                  ${item.categoryName}
+                </span>
+                <span class="text-[11px] font-semibold text-slate-400">
+                  #${itemGlobalIndex}
+                </span>
+              </div>
+
+              <!-- Bookmark Button -->
+              <button 
+                onclick="toggleItemBookmark('${item.id}', event)" 
+                class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 ${
+                  isBookmarked 
+                    ? 'bg-amber-100 text-amber-600 border border-amber-300' 
+                    : 'bg-slate-100 text-slate-400 hover:text-amber-500 hover:bg-slate-200'
+                }"
+                title="${isBookmarked ? '取消收藏' : '加入收藏'}"
+              >
+                <i class="${isBookmarked ? 'fa-solid' : 'fa-regular'} fa-star text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Card Body: Terms & Furigana -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div>
+                <!-- Chinese Term -->
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                  ${item.zh}
+                </h3>
+                
+                <!-- Japanese Term with Furigana Ruby -->
+                <div class="flex items-baseline space-x-2 flex-wrap">
+                  <div class="text-xl sm:text-2xl font-bold text-navy-900 tracking-wide">
+                    ${formatFuriganaHTML(item.kanji, item.kana)}
+                  </div>
+                  <span class="text-xs font-semibold text-amber-700 italic bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
+                    [ ${item.romaji} ]
+                  </span>
+                </div>
+              </div>
+
+              <!-- Audio TTS Speaker Button -->
+              <button 
+                onclick="playAudio('${item.id}', '${escapeSpeechText(item.speechText)}', this)" 
+                class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition shadow-sm active:scale-95 shrink-0 ${
+                  isPlaying 
+                    ? 'bg-amber-500 text-slate-950 border border-amber-600 ring-2 ring-amber-400/40' 
+                    : 'bg-slate-100 hover:bg-amber-500 text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-amber-400'
+                }"
+              >
+                ${
+                  isPlaying 
+                    ? `<div class="sound-wave"><span></span><span></span><span></span></div><span>發音中...</span>`
+                    : `<i class="fa-solid fa-volume-high text-amber-600 group-hover:text-slate-950"></i><span>聽讀音</span>`
+                }
+              </button>
+            </div>
+
+            <!-- Card Explanation -->
+            <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p>${item.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Helper for Furigana Ruby Markup
+    function formatFuriganaHTML(kanji, kana) {
+      if (!kanji) return `<ruby>${kana}</ruby>`;
+      return `<ruby>${kanji}<rt>${kana}</rt></ruby>`;
+    }
+
+    function escapeSpeechText(text) {
+      return text.replace(/'/g, "\\'");
+    }
+
+    // Audio Speech Synthesis (TTS)
+    function playAudio(itemId, speechText, btnElement) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的裝置不支援語音合成發音');
+        return;
+      }
+
+      speechSynth.cancel(); // Stop any active speech
+
+      if (playingItemId === itemId) {
+        playingItemId = null;
+        renderCurrentPageCards('');
+        return;
+      }
+
+      playingItemId = itemId;
+      renderCurrentPageCards('');
+
+      const utterance = new SpeechSynthesisUtterance(speechText);
+      utterance.lang = 'ja-JP';
+      utterance.rate = 0.85; // Slower for clear language learning
+
+      // Voice Selection (Prefer Japanese Native Voice)
+      const voices = speechSynth.getVoices();
+      const jaVoice = voices.find(v => v.lang.startsWith('ja') || v.lang === 'ja_JP');
+      if (jaVoice) {
+        utterance.voice = jaVoice;
+      }
+
+      utterance.onend = () => {
+        playingItemId = null;
+        renderCurrentPageCards('');
+      };
+
+      utterance.onerror = (e) => {
+        console.warn('SpeechSynthesis error:', e);
+        playingItemId = null;
+        renderCurrentPageCards('');
+        showToast('語音播放遇到問題');
+      };
+
+      speechSynth.speak(utterance);
+    }
+
+    // Update Bottom Navigation UI & Dropdown
+    function updateNavigationUI(totalPages) {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const pageSelect = document.getElementById('pageSelect');
+
+      prevBtn.disabled = currentPage <= 1 || filteredList.length === 0;
+      nextBtn.disabled = currentPage >= totalPages || filteredList.length === 0;
+
+      // Populate Page Select Options
+      pageSelect.innerHTML = Array.from({ length: totalPages }, (_, i) => i + 1)
+        .map(p => `<option value="${p}" ${p === currentPage ? 'selected' : ''}>第 ${p} / ${totalPages} 頁</option>`)
+        .join('');
+
+      pageSelect.disabled = filteredList.length === 0;
+    }
+
+    // Pagination Handlers
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCurrentPageCards('slide-enter-prev');
+        updateStatusHeader(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
+        updateNavigationUI(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
+        scrollToTopContainer();
+      }
+    }
+
+    function nextPage() {
+      const totalPages = Math.ceil(filteredList.length / ITEMS_PER_PAGE);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCurrentPageCards('slide-enter-next');
+        updateStatusHeader(totalPages);
+        updateNavigationUI(totalPages);
+        scrollToTopContainer();
+      }
+    }
+
+    function jumpToPage(pageVal) {
+      currentPage = parseInt(pageVal, 10);
+      renderCurrentPageCards('slide-enter-next');
+      updateStatusHeader(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
+      updateNavigationUI(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
+      scrollToTopContainer();
+    }
+
+    function resetFilters() {
+      currentCategory = 'all';
+      searchQuery = '';
+      isBookmarkOnly = false;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('bookmarkToggleBtn').className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 border border-slate-700 text-slate-200';
+      document.getElementById('bookmarkIcon').className = 'fa-regular fa-star text-amber-400';
+      renderCategoryTabs();
+      applyFiltersAndRender(true);
+    }
+
+    function scrollToTopContainer() {
+      window.scrollTo({ top: 90, behavior: 'smooth' });
+    }
+
+    // Touch Swipe Gesture Handling
+    function setupSwipeEvents() {
+      let touchStartX = 0;
+      let touchEndX = 0;
+      let touchStartY = 0;
+      let touchEndY = 0;
+
+      const swipeTarget = document.getElementById('cardSwipeWrapper');
+
+      swipeTarget.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      swipeTarget.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        touchEndY = e.changedTouches[0].screenY;
+        handleSwipeGesture();
+      }, { passive: true });
+
+      function handleSwipeGesture() {
+        const diffX = touchEndX - touchStartX;
+        const diffY = touchEndY - touchStartY;
+
+        // Ensure swipe is horizontal (X displacement larger than vertical Y displacement)
+        if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+          if (diffX < 0) {
+            nextPage(); // Swipe Left -> Next Page
+          } else {
+            prevPage(); // Swipe Right -> Previous Page
+          }
+        }
+      }
+    }
+
+    // Keyboard Arrow Keys Navigation
+    function setupKeyboardEvents() {
+      window.addEventListener('keydown', e => {
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') {
+          return; // Ignore if user is typing in search or dropdown
+        }
+        if (e.key === 'ArrowLeft') {
+          prevPage();
+        } else if (e.key === 'ArrowRight') {
+          nextPage();
+        }
+      });
+    }
+
+    // Toast Message System
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = msg;
+      
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2000);
+    }
+
+    // Pre-load Speech Synthesis Voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  </script>
+</body>
+</html>
