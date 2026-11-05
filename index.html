@@ -2,7 +2,7 @@
 <html lang="zh-HK" class="h-full">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>清酒酒藏見學中日語字典 (Sake Brewery Glossary)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -35,7 +35,15 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Custom Scrollbar for Horizontal Categories */
+    /* Safe Area Inset Utility Classes for Mobile Devices */
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .pt-safe {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+
+    /* Custom Scrollbar for Drawer */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -96,29 +104,48 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen">
+<body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen pt-safe">
 
   <!-- Header Banner -->
   <header class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-600/30 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl shadow-inner">
-          <i class="fa-solid font-bold fa-wine-bottle"></i>
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      
+      <!-- Top Left Floating Menu Drawer Toggle Button -->
+      <button 
+        id="categoryMenuBtn" 
+        onclick="toggleCategoryDrawer()" 
+        class="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 font-bold text-xs shadow-md transition active:scale-95 shrink-0"
+        title="切換分類選單"
+      >
+        <i class="fa-solid fa-bars text-sm"></i>
+        <span>分類</span>
+        <span id="activeCategoryBadge" class="bg-navy-950/20 text-navy-950 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold">全部</span>
+      </button>
+
+      <!-- App Title -->
+      <div class="flex items-center space-x-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-amber-600/30 border border-amber-500/40 flex items-center justify-center text-amber-400 text-sm shrink-0">
+          <i class="fa-solid fa-wine-bottle"></i>
         </div>
-        <div>
-          <h1 class="text-lg font-bold tracking-wide text-white leading-tight">清酒酒藏見學字典</h1>
-          <p class="text-xs text-amber-400/90 font-medium">Sake Brewery Tour Glossary (3字/頁)</p>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-wide text-white leading-tight truncate">清酒酒藏字典</h1>
+          <p class="text-[10px] text-amber-400/90 font-medium">Sake Brewery Glossary</p>
         </div>
       </div>
-      
+
       <!-- Bookmark Filter Toggle -->
-      <button id="bookmarkToggleBtn" onclick="toggleBookmarkFilter()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 hover:bg-navy-950 border border-slate-700 text-slate-200 transition">
+      <button 
+        id="bookmarkToggleBtn" 
+        onclick="toggleBookmarkFilter()" 
+        class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-800 hover:bg-navy-950 border border-slate-700 text-slate-200 transition shrink-0"
+      >
         <i id="bookmarkIcon" class="fa-regular fa-star text-amber-400"></i>
-        <span id="bookmarkText">收藏 (<span id="bookmarkCount">0</span>)</span>
+        <span id="bookmarkText" class="hidden sm:inline">收藏</span>
+        <span class="text-amber-400 font-bold font-mono">(<span id="bookmarkCount">0</span>)</span>
       </button>
     </div>
 
-    <!-- Real-time Search Bar -->
+    <!-- Search Bar -->
     <div class="max-w-3xl mx-auto px-4 pb-3">
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -134,19 +161,34 @@
         </button>
       </div>
     </div>
-
-    <!-- Category Filter Tabs -->
-    <div class="border-t border-slate-800/80 bg-navy-950/60">
-      <div class="max-w-3xl mx-auto px-2">
-        <div id="categoryContainer" class="flex overflow-x-auto no-scrollbar py-2 space-x-1.5 text-xs font-medium px-2">
-          <!-- Dynamically populated category buttons -->
-        </div>
-      </div>
-    </div>
   </header>
 
+  <!-- Slide-Down Top Category Menu Drawer Overlay -->
+  <div id="categoryDrawerOverlay" class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-300">
+    <!-- Backdrop -->
+    <div onclick="toggleCategoryDrawer(false)" class="absolute inset-0 bg-navy-950/80 backdrop-blur-sm"></div>
+    
+    <!-- Drawer Panel -->
+    <div id="categoryDrawerPanel" class="relative bg-navy-900 border-b border-slate-700 shadow-2xl rounded-b-3xl p-4 transform -translate-y-full transition-transform duration-300 max-w-3xl mx-auto pt-safe">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-layer-group text-amber-400 text-sm"></i>
+          <h2 class="font-bold text-sm text-white">選擇詞彙主題分類</h2>
+        </div>
+        <button onclick="toggleCategoryDrawer(false)" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Categories Grid inside Drawer -->
+      <div id="drawerCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[65vh] overflow-y-auto no-scrollbar pr-1">
+        <!-- Dynamically rendered by JS -->
+      </div>
+    </div>
+  </div>
+
   <!-- Progress Bar & Status Bar -->
-  <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[138px] z-20">
+  <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[108px] z-20">
     <div class="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between text-xs text-slate-600">
       <div class="flex items-center space-x-2">
         <span id="resultCountBadge" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold border border-slate-200">
@@ -170,7 +212,7 @@
   </div>
 
   <!-- Main Flashcard Container (3 items per page) -->
-  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 mb-24">
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 pb-32 sm:pb-36">
     <!-- Touch Swipe Area -->
     <div id="cardSwipeWrapper" class="space-y-4 min-h-[420px]">
       <!-- 3 Vocabulary Cards will render here -->
@@ -189,8 +231,8 @@
     </div>
   </main>
 
-  <!-- Sticky Bottom Navigation Controls -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg z-30 py-2.5 px-4">
+  <!-- Sticky Bottom Navigation Controls (with Safe Area Inset Padding) -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg z-30 pt-2.5 pb-safe px-4">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
       
       <!-- Previous Button -->
@@ -208,7 +250,7 @@
         <select 
           id="pageSelect" 
           onchange="jumpToPage(this.value)" 
-          class="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-2 py-2 focus:outline-none focus:border-amber-500 text-center cursor-pointer"
+          class="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:border-amber-500 text-center cursor-pointer"
         >
           <!-- Options populated dynamically -->
         </select>
@@ -734,20 +776,9 @@
       }
     ];
 
-    // App State Management
-    let currentCategory = 'all';
-    let searchQuery = '';
-    let isBookmarkOnly = false;
-    let bookmarks = new Set(JSON.parse(localStorage.getItem('sake_bookmarks') || '[]'));
-    let filteredList = [...sakeGlossaryData];
-    let currentPage = 1;
-    const ITEMS_PER_PAGE = 3;
-    let speechSynth = window.speechSynthesis;
-    let playingItemId = null;
-
     // Categories Configuration
     const categories = [
-      { id: 'all', name: '全部', icon: 'fa-layer-group' },
+      { id: 'all', name: '全部主題', icon: 'fa-layer-group' },
       { id: 'people', name: '靈魂人物與指標', icon: 'fa-user-gear' },
       { id: 'materials', name: '原材料與酒米', icon: 'fa-wheat-awn' },
       { id: 'moto', name: '各種酛法', icon: 'fa-flask' },
@@ -756,33 +787,83 @@
       { id: 'tour', name: '現場導覽用語', icon: 'fa-comments' },
     ];
 
+    // App State Management
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let isBookmarkOnly = false;
+    let isDrawerOpen = false;
+    let bookmarks = new Set(JSON.parse(localStorage.getItem('sake_bookmarks') || '[]'));
+    let filteredList = [...sakeGlossaryData];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 3;
+    let speechSynth = window.speechSynthesis;
+    let playingItemId = null;
+
     // Initialize App
     document.addEventListener('DOMContentLoaded', () => {
-      renderCategoryTabs();
+      renderDrawerCategories();
       updateBookmarksCountUI();
       applyFiltersAndRender();
       setupSwipeEvents();
       setupKeyboardEvents();
     });
 
-    // Render Category Tabs
-    function renderCategoryTabs() {
-      const container = document.getElementById('categoryContainer');
-      container.innerHTML = categories.map(cat => {
+    // Toggle Category Drawer Overlay
+    function toggleCategoryDrawer(forceState) {
+      const overlay = document.getElementById('categoryDrawerOverlay');
+      const panel = document.getElementById('categoryDrawerPanel');
+      
+      isDrawerOpen = typeof forceState === 'boolean' ? forceState : !isDrawerOpen;
+
+      if (isDrawerOpen) {
+        overlay.classList.remove('hidden');
+        // Trigger animation
+        requestAnimationFrame(() => {
+          overlay.classList.remove('opacity-0');
+          panel.classList.remove('-translate-y-full');
+        });
+      } else {
+        overlay.classList.add('opacity-0');
+        panel.classList.add('-translate-y-full');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 300);
+      }
+    }
+
+    // Render Drawer Category Items
+    function renderDrawerCategories() {
+      const grid = document.getElementById('drawerCategoryGrid');
+      grid.innerHTML = categories.map(cat => {
         const count = getCategoryCount(cat.id);
         const isActive = currentCategory === cat.id && !isBookmarkOnly;
+
         return `
           <button 
             onclick="selectCategory('${cat.id}')"
-            class="px-3 py-1.5 rounded-full flex items-center space-x-1.5 transition whitespace-nowrap text-xs font-semibold ${
+            class="p-3 rounded-2xl flex items-center justify-between text-left transition ${
               isActive 
-                ? 'bg-amber-500 text-slate-950 shadow-md scale-105' 
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
+                ? 'bg-amber-500 text-navy-950 font-bold shadow-lg ring-2 ring-amber-400' 
+                : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/70'
             }"
           >
-            <i class="fa-solid ${cat.icon} text-[11px]"></i>
-            <span>${cat.name}</span>
-            <span class="ml-1 text-[10px] opacity-75 bg-slate-900/40 px-1.5 py-0.2 rounded-full font-mono">${count}</span>
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                isActive ? 'bg-navy-950/20 text-navy-950' : 'bg-slate-700/60 text-amber-400'
+              }">
+                <i class="fa-solid ${cat.icon} text-sm"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-semibold truncate">${cat.name}</span>
+            </div>
+            
+            <div class="flex items-center space-x-2 shrink-0">
+              <span class="text-xs font-mono px-2 py-0.5 rounded-full ${
+                isActive ? 'bg-navy-950/20 text-navy-950 font-bold' : 'bg-slate-700 text-slate-300'
+              }">
+                ${count}
+              </span>
+              ${isActive ? '<i class="fa-solid fa-circle-check text-navy-950"></i>' : ''}
+            </div>
           </button>
         `;
       }).join('');
@@ -793,15 +874,22 @@
       return sakeGlossaryData.filter(item => item.cat === catId).length;
     }
 
-    // Category Selection
+    // Category Selection Handler
     function selectCategory(catId) {
       currentCategory = catId;
       isBookmarkOnly = false;
-      document.getElementById('bookmarkToggleBtn').classList.remove('bg-amber-500', 'text-slate-950');
+      
+      // Update bookmark toggle UI button
+      document.getElementById('bookmarkToggleBtn').classList.remove('bg-amber-500', 'text-navy-950');
       document.getElementById('bookmarkToggleBtn').classList.add('bg-navy-800', 'text-slate-200');
       document.getElementById('bookmarkIcon').className = 'fa-regular fa-star text-amber-400';
 
-      renderCategoryTabs();
+      // Update active category badge in header button
+      const catObj = categories.find(c => c.id === catId);
+      document.getElementById('activeCategoryBadge').innerText = catObj ? catObj.name : '全部';
+
+      renderDrawerCategories();
+      toggleCategoryDrawer(false); // Close drawer
       applyFiltersAndRender(true);
     }
 
@@ -819,7 +907,7 @@
       applyFiltersAndRender(true);
     }
 
-    // Bookmark Toggle
+    // Bookmark Filter Toggle
     function toggleBookmarkFilter() {
       isBookmarkOnly = !isBookmarkOnly;
       const btn = document.getElementById('bookmarkToggleBtn');
@@ -827,16 +915,19 @@
       
       if (isBookmarkOnly) {
         btn.classList.remove('bg-navy-800', 'text-slate-200');
-        btn.classList.add('bg-amber-500', 'text-slate-950');
-        icon.className = 'fa-solid fa-star text-slate-950';
+        btn.classList.add('bg-amber-500', 'text-navy-950');
+        icon.className = 'fa-solid fa-star text-navy-950';
+        document.getElementById('activeCategoryBadge').innerText = '★ 收藏';
         showToast('切換至：我的收藏');
       } else {
-        btn.classList.remove('bg-amber-500', 'text-slate-950');
+        btn.classList.remove('bg-amber-500', 'text-navy-950');
         btn.classList.add('bg-navy-800', 'text-slate-200');
         icon.className = 'fa-regular fa-star text-amber-400';
+        const catObj = categories.find(c => c.id === currentCategory);
+        document.getElementById('activeCategoryBadge').innerText = catObj ? catObj.name : '全部';
       }
 
-      renderCategoryTabs();
+      renderDrawerCategories();
       applyFiltersAndRender(true);
     }
 
@@ -996,14 +1087,14 @@
                 onclick="playAudio('${item.id}', '${escapeSpeechText(item.speechText)}', this)" 
                 class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition shadow-sm active:scale-95 shrink-0 ${
                   isPlaying 
-                    ? 'bg-amber-500 text-slate-950 border border-amber-600 ring-2 ring-amber-400/40' 
-                    : 'bg-slate-100 hover:bg-amber-500 text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-amber-400'
+                    ? 'bg-amber-500 text-navy-950 border border-amber-600 ring-2 ring-amber-400/40' 
+                    : 'bg-slate-100 hover:bg-amber-500 text-slate-700 hover:text-navy-950 border border-slate-200 hover:border-amber-400'
                 }"
               >
                 ${
                   isPlaying 
                     ? `<div class="sound-wave"><span></span><span></span><span></span></div><span>發音中...</span>`
-                    : `<i class="fa-solid fa-volume-high text-amber-600 group-hover:text-slate-950"></i><span>聽讀音</span>`
+                    : `<i class="fa-solid fa-volume-high text-amber-600 group-hover:text-navy-950"></i><span>聽讀音</span>`
                 }
               </button>
             </div>
@@ -1034,7 +1125,7 @@
         return;
       }
 
-      speechSynth.cancel(); // Stop any active speech
+      speechSynth.cancel(); // Stop active speech
 
       if (playingItemId === itemId) {
         playingItemId = null;
@@ -1047,9 +1138,8 @@
 
       const utterance = new SpeechSynthesisUtterance(speechText);
       utterance.lang = 'ja-JP';
-      utterance.rate = 0.85; // Slower for clear language learning
+      utterance.rate = 0.85;
 
-      // Voice Selection (Prefer Japanese Native Voice)
       const voices = speechSynth.getVoices();
       const jaVoice = voices.find(v => v.lang.startsWith('ja') || v.lang === 'ja_JP');
       if (jaVoice) {
@@ -1080,7 +1170,6 @@
       prevBtn.disabled = currentPage <= 1 || filteredList.length === 0;
       nextBtn.disabled = currentPage >= totalPages || filteredList.length === 0;
 
-      // Populate Page Select Options
       pageSelect.innerHTML = Array.from({ length: totalPages }, (_, i) => i + 1)
         .map(p => `<option value="${p}" ${p === currentPage ? 'selected' : ''}>第 ${p} / ${totalPages} 頁</option>`)
         .join('');
@@ -1124,9 +1213,10 @@
       isBookmarkOnly = false;
       document.getElementById('searchInput').value = '';
       document.getElementById('clearSearchBtn').classList.add('hidden');
-      document.getElementById('bookmarkToggleBtn').className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 border border-slate-700 text-slate-200';
+      document.getElementById('bookmarkToggleBtn').className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-800 border border-slate-700 text-slate-200';
       document.getElementById('bookmarkIcon').className = 'fa-regular fa-star text-amber-400';
-      renderCategoryTabs();
+      document.getElementById('activeCategoryBadge').innerText = '全部';
+      renderDrawerCategories();
       applyFiltersAndRender(true);
     }
 
@@ -1158,7 +1248,6 @@
         const diffX = touchEndX - touchStartX;
         const diffY = touchEndY - touchStartY;
 
-        // Ensure swipe is horizontal (X displacement larger than vertical Y displacement)
         if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
           if (diffX < 0) {
             nextPage(); // Swipe Left -> Next Page
@@ -1173,12 +1262,14 @@
     function setupKeyboardEvents() {
       window.addEventListener('keydown', e => {
         if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') {
-          return; // Ignore if user is typing in search or dropdown
+          return;
         }
         if (e.key === 'ArrowLeft') {
           prevPage();
         } else if (e.key === 'ArrowRight') {
           nextPage();
+        } else if (e.key === 'Escape' && isDrawerOpen) {
+          toggleCategoryDrawer(false);
         }
       });
     }
