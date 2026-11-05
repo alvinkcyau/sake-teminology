@@ -43,7 +43,7 @@
       padding-top: max(0.5rem, env(safe-area-inset-top));
     }
 
-    /* Custom Scrollbar for Drawer */
+    /* Custom Scrollbar */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -63,22 +63,11 @@
       letter-spacing: 0.05em;
     }
 
-    /* Card Transition Animation */
-    .slide-enter-next {
-      animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .slide-enter-prev {
-      animation: slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(24px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes slideInLeft {
-      from { opacity: 0; transform: translateX(-24px); }
-      to { opacity: 1; transform: translateX(0); }
+    /* Adjusted explanation text size (0.975rem / 15.5px, line-height 1.55) */
+    .desc-text {
+      font-size: 0.975rem !important;
+      line-height: 1.55 !important;
+      color: #334155;
     }
 
     /* Sound Wave Playing Animation */
@@ -128,7 +117,7 @@
           <i class="fa-solid fa-wine-bottle"></i>
         </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold tracking-wide text-white leading-tight truncate">清酒酒藏字典</h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-wide text-white leading-tight truncate">清酒酒藏字典 (80詞)</h1>
           <p class="text-[10px] text-amber-400/90 font-medium">Sake Brewery Glossary</p>
         </div>
       </div>
@@ -201,11 +190,11 @@
     </div>
   </div>
 
-  <!-- Main Flashcard Container (All items in continuous scrollable list) -->
-  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 pb-20">
+  <!-- Main Flashcard Container (Continuous scrollable list) -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 pb-24">
     <!-- Card Container -->
     <div id="cardListWrapper" class="space-y-4 min-h-[300px]">
-      <!-- All Vocabulary Cards will render here -->
+      <!-- Cards rendered by JS -->
     </div>
 
     <!-- Empty State -->
@@ -241,502 +230,418 @@
 
   <!-- JavaScript Logic -->
   <script>
-    // Comprehensive Sake Vocabulary Data (44 items across 6 categories)
+    // Complete 80 Sake Brewery Glossary Terms across 6 Core Categories
     const sakeGlossaryData = [
-      // 1. 靈魂人物與指標 (People & Metrics)
+      // 1. 靈魂人物與指標 (12)
       {
-        id: "p1",
-        cat: "people",
-        categoryName: "靈魂人物與指標",
-        zh: "藏元 / 藏主",
-        kanji: "蔵元",
-        kana: "くらもと",
-        romaji: "Kuramoto",
-        speechText: "蔵元、くらもと",
-        desc: "清酒酒廠（酒藏）的經營者、擁有者或代表家族。負責維護酒藏傳統、經營策略與酒廠營運方針。"
+        id: "p1", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "藏元 / 藏主", kanji: "蔵元", kana: "くらもと", romaji: "Kuramoto", speechText: "蔵元、くらもと",
+        desc: "清酒酒廠（酒藏）的經營者、代表或擁有者家族。負責維護酒藏百年傳統、經營策略與整體營運方針。"
       },
       {
-        id: "p2",
-        cat: "people",
-        categoryName: "靈魂人物與指標",
-        zh: "杜氏",
-        kanji: "杜氏",
-        kana: "とうじ",
-        romaji: "Tōji",
-        speechText: "杜氏、とうじ",
-        desc: "酒藏中的最高釀酒總指揮（總釀酒師）。決定全廠清酒的風味路線、酒質風格與配方調配。"
+        id: "p2", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "杜氏", kanji: "杜氏", kana: "とうじ", romaji: "Tōji", speechText: "杜氏、とうじ",
+        desc: "酒藏中的最高釀酒總指揮（總釀酒師）。決定全廠清酒的風味路線、酒質風格、酵母選擇與釀造調配。"
       },
       {
-        id: "p3",
-        cat: "people",
-        categoryName: "靈魂人物與指標",
-        zh: "藏人",
-        kanji: "蔵人",
-        kana: "くらうど / くらびと",
-        romaji: "Kurabito",
-        speechText: "蔵人、くらうど",
-        desc: "在杜氏領導下，親身參與洗米、製麴、發酵、壓榨等酒藏實際釀造作業的專業技術團隊成員。"
+        id: "p3", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "藏人", kanji: "蔵人", kana: "くらうど / くらびと", romaji: "Kurabito", speechText: "蔵人、くらうど",
+        desc: "在杜氏領導下，親身參與洗米、蒸米、製麴、發酵與壓榨等酒藏現場實際釀造作業的專業釀酒團隊成員。"
       },
       {
-        id: "p4",
-        cat: "people",
-        categoryName: "靈魂人物與指標",
-        zh: "精米步合",
-        kanji: "精米歩合",
-        kana: "せいまいぶあい",
-        romaji: "Seimai Buai",
-        speechText: "精米歩合、せいまいぶあい",
-        desc: "白米經研磨後所「剩下」的重量百分比。例如精米步合 40%，代表磨掉了外層 60% 的蛋白質與油脂，極大化保留中心澱粉。"
+        id: "p4", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "頭 (副總管)", kanji: "頭", kana: "かしら", romaji: "Kashira", speechText: "頭、かしら",
+        desc: "酒藏釀造團隊中僅次於杜氏的第二把交椅（副總監）。現場負責統籌執行杜氏的命令並監督藏人作業。"
+      },
+      {
+        id: "p5", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "麴屋 (製麴負責人)", kanji: "麹屋", kana: "こうじや", romaji: "Kōjiya", speechText: "麹屋、こうじや",
+        desc: "專責管理高溫高濕麴室（Kōjimuro）與米麴培育的藏人。麴菌控制直接決定清酒的甜度與糖化品質。"
+      },
+      {
+        id: "p6", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "酛屋 (酒母負責人)", kanji: "酛屋", kana: "もとや", romaji: "Motoya", speechText: "酛屋、もとや",
+        desc: "專責酒母（Moto）培育與酵母擴大培養的藏人。精確掌控酒母酸度與酵母活性以防止雜菌污染。"
+      },
+      {
+        id: "p7", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "釜屋 (蒸米負責人)", kanji: "釜屋", kana: "かまや", romaji: "Kamaya", speechText: "釜屋、かまや",
+        desc: "專責控制洗米、吸水計時與蒸釜（甑）高溫蒸米作業的藏人。控制蒸米達到「外硬內軟」完美狀態。"
+      },
+      {
+        id: "p8", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "精米步合", kanji: "精米歩合", kana: "せいまいぶあい", romaji: "Seimai Buai", speechText: "精米歩合、せいまいぶあい",
+        desc: "白米經研磨後所「剩下」的重量百分比。例如精米步合 40%，代表磨掉了外層 60% 的蛋白質與油脂雜質。"
+      },
+      {
+        id: "p9", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "日本酒度 (SMV)", kanji: "日本酒度", kana: "にほんしゅど", romaji: "Nihonshudo", speechText: "日本酒度、にほんしゅど",
+        desc: "衡量清酒甜辛度的比重指標。正值（+）代表糖分較少、口感較「辛口（乾爽）」；負值（-）代表糖分較多、口感較「甘口（甜美）」。"
+      },
+      {
+        id: "p10", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "酸度", kanji: "酸度", kana: "さんど", romaji: "Sando", speechText: "酸度、さんど",
+        desc: "衡量酒中有機酸（乳酸、琥珀酸、蘋果酸等）總含量的指標。酸度高感覺較濃郁爽冽，酸度低感覺較圓潤甘甜。"
+      },
+      {
+        id: "p11", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "氨基酸度", kanji: "アミノ酸度", kana: "あみのさんど", romaji: "Amino-sando", speechText: "アミノ酸度、あみのさんど",
+        desc: "反映清酒中旨味（Umami）與豐富度的指標。數值高則酒體厚重濃郁、後韻長；數值低則酒質輕快淡雅。"
+      },
+      {
+        id: "p12", cat: "people", categoryName: "靈魂人物與指標",
+        zh: "酒精濃度", kanji: "アルコール分", kana: "あるこーるぶん", romaji: "Arukōru-bun", speechText: "アルコール分、あるこーるぶん",
+        desc: "清酒成品中的酒精體積百分比。日本清酒通常介於 15%~17% 之間，原酒則可達 18%~20%。"
       },
 
-      // 2. 原材料與酒米 (Materials & Rice)
+      // 2. 原材料與酒米 (18)
       {
-        id: "m1",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "酒米 / 酒造好適米",
-        kanji: "酒造好適米",
-        kana: "しゅぞうこうてきまい",
-        romaji: "Shuzō Kōtekimai",
-        speechText: "酒造好適米、しゅぞうこうてきまい",
-        desc: "專用於釀造清酒的高級米品種。顆粒較一般食用米大，中心心白明顯，吸水性強且易於米麴菌深層繁殖。"
+        id: "m1", cat: "materials", categoryName: "原材料與酒米",
+        zh: "酒米 / 酒造好適米", kanji: "酒造好適米", kana: "しゅぞうこうてきまい", romaji: "Shuzō Kōtekimai", speechText: "酒造好適米、しゅぞうこうてきまい",
+        desc: "專用於釀造清酒的高級米品種。顆粒較一般食用米大，心白明顯，吸水性強且易於米麴菌深層繁殖。"
       },
       {
-        id: "m2",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "心白",
-        kanji: "心白",
-        kana: "しんぱく",
-        romaji: "Shinpaku",
-        speechText: "心白、しんぱく",
-        desc: "酒米中心呈不透明乳白色的澱粉結晶組織。結構疏鬆多孔，利於麴菌絲侵入將澱粉糖化。"
+        id: "m2", cat: "materials", categoryName: "原材料與酒米",
+        zh: "心白", kanji: "心白", kana: "しんぱく", romaji: "Shinpaku", speechText: "心白、しんぱく",
+        desc: "酒米中心呈不透明乳白色的澱粉結晶組織。結構疏鬆多孔，極利於麴菌絲侵入將澱粉轉化為糖分。"
       },
       {
-        id: "m3",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "伏流水 / 釀造水",
-        kanji: "伏流水",
-        kana: "ふくりゅうすい",
-        romaji: "Fukuryūsui",
-        speechText: "伏流水、ふくりゅうすい",
+        id: "m3", cat: "materials", categoryName: "原材料與酒米",
+        zh: "伏流水 / 釀造水", kanji: "伏流水", kana: "ふくりゅうすい", romaji: "Fukuryūsui", speechText: "伏流水、ふくりゅうすい",
         desc: "釀酒使用的地下天然泉水。硬水（礦物質多）釀出酒質剛勁俐落（男酒）；軟水釀出質地柔順綿密（女酒）。"
       },
       {
-        id: "m4",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "米麴",
-        kanji: "米麹",
-        kana: "こめこうじ",
-        romaji: "Kome-kōji",
-        speechText: "米麹、こめこうじ",
+        id: "m4", cat: "materials", categoryName: "原材料與酒米",
+        zh: "宮水 (硬水名泉)", kanji: "宮水", kana: "みやみず", romaji: "Miyamizu", speechText: "宮水、みやみず",
+        desc: "兵庫縣西宮市著名的清酒釀造硬水。富含磷與鉀，發酵力極強，是灘五鄉名酒「男酒」的靈魂水脈。"
+      },
+      {
+        id: "m5", cat: "materials", categoryName: "原材料與酒米",
+        zh: "御香水 (軟水名泉)", kanji: "御香水", kana: "ごこうすい", romaji: "Gokōsui", speechText: "御香水、ごこうすい",
+        desc: "京都伏見著名的清酒釀造軟水。礦物質適中，發酵溫和，釀造出質地細緻甜美的「女酒」。"
+      },
+      {
+        id: "m6", cat: "materials", categoryName: "原材料與酒米",
+        zh: "米麴", kanji: "米麹", kana: "こめこうじ", romaji: "Kome-kōji", speechText: "米麹、こめこうじ",
         desc: "將麴菌蒸植於熟白米上培育出的靈魂原料。釋放澱粉分解酵素，將米澱粉轉化為酵母所需的葡萄糖。"
       },
       {
-        id: "m5",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "黃麴菌",
-        kanji: "黄麹菌",
-        kana: "きこうじきん",
-        romaji: "Ki-kōjikin",
-        speechText: "黄麹菌、きこうじきん",
-        desc: "日本清酒釀造最主要採用的麴菌品種。能產生優雅的果香與豐沛的酵素力。"
+        id: "m7", cat: "materials", categoryName: "原材料與酒米",
+        zh: "黃麴菌", kanji: "黄麹菌", kana: "きこうじきん", romaji: "Ki-kōjikin", speechText: "黄麹菌、きこうじきん",
+        desc: "日本清酒釀造最主要採用的麴菌品種。能產生優雅華麗的果香與豐沛的蛋白澱粉分解酵素。"
       },
       {
-        id: "m6",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "清酒酵母",
-        kanji: "清酒酵母",
-        kana: "せいしゅこうぼ",
-        romaji: "Seishu-kōbo",
-        speechText: "清酒酵母、せいしゅこうぼ",
+        id: "m8", cat: "materials", categoryName: "原材料與酒米",
+        zh: "黑麴菌 / 白麴菌", kanji: "黒麹菌・白麹菌", kana: "くろこうじきん・しろこうじきん", romaji: "Kuro/Shiro Kōjikin", speechText: "白麹菌、しろこうじきん",
+        desc: "傳統多用於燒酎的麴菌。現代部分酒藏用於清酒，能產生豐富檸檬酸，帶來如葡萄酒般明亮爽快的酸味。"
+      },
+      {
+        id: "m9", cat: "materials", categoryName: "原材料與酒米",
+        zh: "清酒酵母", kanji: "清酒酵母", kana: "せいしゅこうぼ", romaji: "Seishu-kōbo", speechText: "清酒酵母、せいしゅこうぼ",
         desc: "將葡萄糖發酵轉化為酒精與芳香酯類（吟釀香）的微觀靈魂微生物。"
       },
       {
-        id: "m7",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "釀造酒精",
-        kanji: "醸造アルコール",
-        kana: "じょうぞうアルコール",
-        romaji: "Jōzō Aruko-ru",
-        speechText: "醸造アルコール、じょうぞうアルコール",
+        id: "m10", cat: "materials", categoryName: "原材料與酒米",
+        zh: "協會酵母", kanji: "協会酵母", kana: "きょうかいこうぼ", romaji: "Kyōkai Kōbo", speechText: "協会酵母、きょうかいこうぼ",
+        desc: "由日本釀造協會統一提純分發給酒藏的標準優良酵母菌株（如 7 號、9 號、1801 號等）。"
+      },
+      {
+        id: "m11", cat: "materials", categoryName: "原材料與酒米",
+        zh: "吟釀酵母", kanji: "吟醸酵母", kana: "ぎんじょうこうぼ", romaji: "Ginjō Kōbo", speechText: "吟醸酵母、ぎんじょうこうぼ",
+        desc: "低溫發酵能力強、能產生濃郁蘋果香（乙酸異戊酯）與香蕉香（己酸乙酯）的高級酵母品種。"
+      },
+      {
+        id: "m12", cat: "materials", categoryName: "原材料與酒米",
+        zh: "釀造酒精", kanji: "醸造アルコール", kana: "じょうぞうアルコール", romaji: "Jōzō Aruko-ru", speechText: "醸造アルコール、じょうぞうアルコール",
         desc: "以甘蔗等天然原料發酵蒸餾的純高濃度食用酒精。在吟釀或本釀造中適量添加可提昇香氣與口感俐落度。"
       },
       {
-        id: "m8",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "酒粕",
-        kanji: "酒粕",
-        kana: "さけかす",
-        romaji: "Sakekasu",
-        speechText: "酒粕、さけかす",
+        id: "m13", cat: "materials", categoryName: "原材料與酒米",
+        zh: "酒粕", kanji: "酒粕", kana: "さけかす", romaji: "Sakekasu", speechText: "酒粕、さけかす",
         desc: "壓榨醪（Moromi）過濾出清酒後所留下的固體米粕殘渣。富含蛋白質與維生素，常用於漬物與料理。"
       },
       {
-        id: "m9",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "山田錦",
-        kanji: "山田錦",
-        kana: "やまだにしき",
-        romaji: "Yamada Nishiki",
-        speechText: "山田錦、やまだにしき",
+        id: "m14", cat: "materials", categoryName: "原材料與酒米",
+        zh: "山田錦", kanji: "山田錦", kana: "やまだにしき", romaji: "Yamada Nishiki", speechText: "山田錦、やまだにしき",
         desc: "被譽為「酒米之王」（主要產於兵庫縣）。心白大且吸水均勻，能釀造出香氣華麗、品質極緻的大吟釀。"
       },
       {
-        id: "m10",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "雄町",
-        kanji: "雄町",
-        kana: "おまち",
-        romaji: "Omachi",
-        speechText: "雄町、おまち",
+        id: "m15", cat: "materials", categoryName: "原材料與酒米",
+        zh: "雄町", kanji: "雄町", kana: "おまち", romaji: "Omachi", speechText: "雄町、おまち",
         desc: "最古老的原生純種酒米（主要產於岡山縣）。酒體厚實豐潤、旨味濃郁且帶有強烈的野性個性。"
       },
       {
-        id: "m11",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "五百萬石",
-        kanji: "五百万石",
-        kana: "ごひゃくまんごく",
-        romaji: "Gohyakumangoku",
-        speechText: "五百万石、ごひゃくまんごく",
-        desc: "北陸地區（石川、新潟等）代表性酒米。釀出的清酒質地極度清澈通透，極具「淡麗辛口」特色。"
+        id: "m16", cat: "materials", categoryName: "原材料與酒米",
+        zh: "五百萬石", kanji: "五百万石", kana: "ごひゃくまんごく", romaji: "Gohyakumangoku", speechText: "五百万石、ごひゃくまんごく",
+        desc: "北陸地區（石川、福井、新潟等）代表性酒米。釀出的清酒質地極度清澈通透，極具「淡麗辛口」特色。"
       },
       {
-        id: "m12",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "美山錦",
-        kanji: "美山錦",
-        kana: "みやまにしき",
-        romaji: "Miyama Nishiki",
-        speechText: "美山錦、みやまにしき",
+        id: "m17", cat: "materials", categoryName: "原材料與酒米",
+        zh: "美山錦", kanji: "美山錦", kana: "みやまにしき", romaji: "Miyama Nishiki", speechText: "美山錦、みやまにしき",
         desc: "主要產於長野與東北耐寒地區。釀造出來的酒風俐落乾淨、質地爽脆中帶有輕快節奏。"
       },
       {
-        id: "m13",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "出羽燦燦",
-        kanji: "出羽燦々",
-        kana: "でわさんさん",
-        romaji: "Dewasansan",
-        speechText: "出羽燦々、でわさんさん",
-        desc: "山形縣歷時多年培育的靈魂酒米。酒質圓潤柔和、散發出清新而爽朗的水果香氣。"
-      },
-      {
-        id: "m14",
-        cat: "materials",
-        categoryName: "原材料與酒米",
-        zh: "越淡麗",
-        kanji: "越淡麗",
-        kana: "こしたんれい",
-        romaji: "Koshitanrei",
-        speechText: "越淡麗、こしたんれい",
+        id: "m18", cat: "materials", categoryName: "原材料與酒米",
+        zh: "越淡麗", kanji: "越淡麗", kana: "こしたんれい", romaji: "Koshitanrei", speechText: "越淡麗、こしたんれい",
         desc: "新潟縣結合「山田錦」與「五百萬石」優點育成的頂級酒米，專門用於製造高級吟釀酒。"
       },
 
-      // 3. 各種酛法 (Moto / Starters)
+      // 3. 各種酛法 (10)
       {
-        id: "mo1",
-        cat: "moto",
-        categoryName: "各種酛法",
-        zh: "速釀酛",
-        kanji: "速醸酛",
-        kana: "そくじょうもと",
-        romaji: "Sokujō-moto",
-        speechText: "速醸酛、そくじょうもと",
+        id: "mo1", cat: "moto", categoryName: "各種酛法",
+        zh: "酒母 / 酛", kanji: "酒母・酛", kana: "しゅぼ・もと", romaji: "Shubo / Moto", speechText: "酒母、しゅぼ",
+        desc: "培養大量強健酵母菌並累積酸度以抑止雜菌污染的「清酒之母」底醪。"
+      },
+      {
+        id: "mo2", cat: "moto", categoryName: "各種酛法",
+        zh: "速釀酛", kanji: "速醸酛", kana: "そくじょうもと", romaji: "Sokujō-moto", speechText: "速醸酛、そくじょうもと",
         desc: "現代主流釀造法（佔全日本九成以上）。人工直接加入高純度乳酸打造抑菌環境，僅需約 14 天，酒質乾淨爽俐。"
       },
       {
-        id: "mo2",
-        cat: "moto",
-        categoryName: "各種酛法",
-        zh: "高溫糖化酛",
-        kanji: "高温糖化酛",
-        kana: "こうおんとうかもと",
-        romaji: "Kōon Tōka-moto",
-        speechText: "高温糖化酛、こうおんとうかもと",
+        id: "mo3", cat: "moto", categoryName: "各種酛法",
+        zh: "高溫糖化酛", kanji: "高温糖化酛", kana: "こうおんとうかもと", romaji: "Kōon Tōka-moto", speechText: "高温糖化酛、こうおんとうかもと",
         desc: "將米與麴加熱至 55℃~60℃ 進行快速糖化兼高溫殺菌，冷卻後加乳酸與酵母。培育僅需 7-10 天，極度純淨無雜味。"
       },
       {
-        id: "mo3",
-        cat: "moto",
-        categoryName: "各種酛法",
-        zh: "生酛",
-        kanji: "生酛",
-        kana: "きもと",
-        romaji: "Kimoto",
-        speechText: "生酛、きもと",
+        id: "mo4", cat: "moto", categoryName: "各種酛法",
+        zh: "生酛", kanji: "生酛", kana: "きもと", romaji: "Kimoto", speechText: "生酛、きもと",
         desc: "最古老傳統自然育菌法。藏人深夜手持木棒搗米（山卸），依靠環境中自然乳酸菌發酵 30 天，酒體厚實、酸度扎實。"
       },
       {
-        id: "mo4",
-        cat: "moto",
-        categoryName: "各種酛法",
-        zh: "山廢 (山卸廢止酛)",
-        kanji: "山廃",
-        kana: "やまはい",
-        romaji: "Yamahai",
-        speechText: "山廃、やまはい",
+        id: "mo5", cat: "moto", categoryName: "各種酛法",
+        zh: "山廢 (山卸廢止酛)", kanji: "山廃", kana: "やまはい", romaji: "Yamahai", speechText: "山廃、やまはい",
         desc: "廢除物理搗米（山卸）的傳統生酛法。利用水溫控制讓米麴自動溶解，保留濃郁複雜的穀物與天然酸度。"
       },
       {
-        id: "mo5",
-        cat: "moto",
-        categoryName: "各種酛法",
-        zh: "菩提酛 / 水酛",
-        kanji: "菩提酛 / 水酛",
-        kana: "ぼだいもと / みずもと",
-        romaji: "Bodaimoto / Mizumoto",
-        speechText: "菩提酛、ぼだいもと",
+        id: "mo6", cat: "moto", categoryName: "各種酛法",
+        zh: "菩提酛 / 水酛", kanji: "菩提酛・水酛", kana: "ぼだいもと・みずもと", romaji: "Bodaimoto / Mizumoto", speechText: "菩提酛、ぼだいもと",
         desc: "源自室町時代奈良菩提山正曆寺的古老工藝。利用生米浸泡發酵的「酸水」培育酒母，呈現可爾必思般甜酸乳酸感。"
       },
-
-      // 4. 壓榨階段與工藝 (Pressing / Shibori)
       {
-        id: "s1",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "荒走",
-        kanji: "荒走り",
-        kana: "あらばしり",
-        romaji: "Arabashiri",
-        speechText: "荒走り、あらばしり",
+        id: "mo7", cat: "moto", categoryName: "各種酛法",
+        zh: "山卸 (手工搗米)", kanji: "山卸し", kana: "やまおろし", romaji: "Yama-oroshi", speechText: "山卸し、やまおろし",
+        desc: "傳統生酛工藝中，多位藏人半夜手持木棒將木桶中的蒸米與米麴磨碎搗爛的極重體力勞動。"
+      },
+      {
+        id: "mo8", cat: "moto", categoryName: "各種酛法",
+        zh: "暖氣樽", kanji: "暖気樽", kana: "だきだる", romaji: "Dakidaru", speechText: "暖気樽、だきだる",
+        desc: "放入酒母桶中央、裝有熱水或冰水的小型金屬/木製容器。藏人用其精確手動調控酒母培育溫升。"
+      },
+      {
+        id: "mo9", cat: "moto", categoryName: "各種酛法",
+        zh: "湧升階段", kanji: "湧き上がり", kana: "わきあがり", romaji: "Wakiagari", speechText: "湧き上がり、わきあがり",
+        desc: "酒母培育過程中，酵母菌達到暴增頂峰、氣泡劇烈湧出表面並發出陣陣淡雅香味的關鍵階段。"
+      },
+      {
+        id: "mo10", cat: "moto", categoryName: "各種酛法",
+        zh: "男山酛 (特殊古法)", kanji: "男山酛", kana: "おとこやまもと", romaji: "Otokoyama-moto", speechText: "男山酛、おとこやまもと",
+        desc: "江戶時代傳承下來的高酸強勁酒母釀造工藝，釀造出的酒款骨幹極度強硬且富保存耐力。"
+      },
+
+      // 4. 壓榨階段與工藝 (14)
+      {
+        id: "s1", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "上槽 (壓榨總稱)", kanji: "上槽", kana: "じょうそう", romaji: "Jōsō", speechText: "上槽、じょうそう",
+        desc: "發酵完成後，將發酵槽中的醪（Moromi）壓榨分離出液體清酒與固體酒粕的技術總稱。"
+      },
+      {
+        id: "s2", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "荒走", kanji: "荒走り", kana: "あらばしり", romaji: "Arabashiri", speechText: "荒走り、あらばしり",
         desc: "壓榨時未加外力、僅憑醪自身重力流出的首段酒液。帶微濁、新鮮氣泡感與野生張力。"
       },
       {
-        id: "s2",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "中取 / 中汲",
-        kanji: "中取り / 中汲み",
-        kana: "なかどり / なかぐみ",
-        romaji: "Nakadori / Nakagumi",
-        speechText: "中取り、なかどり",
+        id: "s3", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "中取 / 中汲", kanji: "中取り・中汲み", kana: "なかどり・なかぐみ", romaji: "Nakadori / Nakagumi", speechText: "中取り、なかどり",
         desc: "荒走後穩定加壓流出的中段酒液。香氣最純淨、酸甜與酒體平衡度最高，全國鑑評會參賽酒多選此段。"
       },
       {
-        id: "s3",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "責",
-        kanji: "責め",
-        kana: "せめ",
-        romaji: "Seme",
-        speechText: "責め、せめ",
+        id: "s4", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "責", kanji: "責め", kana: "せめ", romaji: "Seme", speechText: "責め、せめ",
         desc: "壓榨最後階段施加高壓萃出的末段酒液。酒精濃度與萃取物最高，風味濃郁複雜帶骨幹。"
       },
       {
-        id: "s4",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "袋吊 / 滴酒",
-        kanji: "袋吊り / 雫酒",
-        kana: "ふくろづり / しずくざけ",
-        romaji: "Fukuroduri / Shizukazake",
-        speechText: "袋吊り、ふくろづり",
+        id: "s5", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "袋吊 / 滴酒", kanji: "袋吊り・雫酒", kana: "ふくろづり・しずくざけ", romaji: "Fukuroduri / Shizukazake", speechText: "袋吊り、ふくろづり",
         desc: "將酒醪裝布袋懸掛，不施加外力、僅靠自然重力一滴滴滴下的頂級萃取工藝。"
       },
       {
-        id: "s5",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "斗瓶圍",
-        kanji: "斗瓶囲い",
-        kana: "とびんかこい",
-        romaji: "Tobingakoi",
-        speechText: "斗瓶囲い、とびんかこい",
+        id: "s6", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "斗瓶圍", kanji: "斗瓶囲い", kana: "とびんかこい", romaji: "Tobingakoi", speechText: "斗瓶囲い、とびんかこい",
         desc: "將袋吊滴出的精華酒液分裝於 18 公升玻璃斗瓶（Tobin）中，於極低溫下獨立熟成控管。"
       },
       {
-        id: "s6",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "槽壓",
-        kanji: "槽搾り",
-        kana: "ふねしぼり",
-        romaji: "Funashibori",
-        speechText: "槽搾り、ふねしぼり",
+        id: "s7", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "槽壓", kanji: "槽搾り", kana: "ふねしぼり", romaji: "Funashibori", speechText: "槽搾り、ふねしぼり",
         desc: "將酒醪裝袋後層層疊放於木製或金屬長方形「槽（Fune）」中，由上方緩慢溫和施壓的傳統法。"
       },
       {
-        id: "s7",
-        cat: "shibori",
-        categoryName: "壓榨階段與工藝",
-        zh: "藪田式 (自動壓榨機)",
-        kanji: "自動圧搾機 / 藪田式",
-        kana: "やぶたしき",
-        romaji: "Yabuta-shiki",
-        speechText: "藪田式、やぶたしき",
+        id: "s8", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "藪田式 (自動壓榨機)", kanji: "自動圧搾機 / 藪田式", kana: "やぶたしき", romaji: "Yabuta-shiki", speechText: "藪田式、やぶたしき",
         desc: "現代最普及的手風琴狀密閉式壓榨機。壓榨效率極高，且能在壓榨過程有效隔絕空氣防止氧化。"
       },
+      {
+        id: "s9", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "遠心分離機", kanji: "遠心分離機", kana: "えんしんぶんりき", romaji: "Enshin Bunriki", speechText: "遠心分離機、えんしんぶんりき",
+        desc: "現代最頂級無壓力壓榨科技。利用每分鐘數千轉高速旋轉將酒液甩出，完美保留無瑕香氣。"
+      },
+      {
+        id: "s10", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "濁酒 / 活性濁酒", kanji: "活性濁り酒", kana: "かっせいにごりざけ", romaji: "Kassei Nigorizake", speechText: "にごりざけ",
+        desc: "粗過濾保留微細酵母與酒粕殘渣的乳白色清酒。瓶內會持續發酵，帶有微氣泡與米香滑順感。"
+      },
+      {
+        id: "s11", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "無濾過", kanji: "無濾過", kana: "むろか", romaji: "Muroka", speechText: "無濾過、むろか",
+        desc: "壓榨後不使用活性炭吸附過濾色素與雜味的原始狀態，完全保留酒藏原本的原汁原味與黃金色澤。"
+      },
+      {
+        id: "s12", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "生酒", kanji: "生酒", kana: "なまざけ", romaji: "Namazake", speechText: "生酒、なまざけ",
+        desc: "完全未經過任何低溫加熱殺菌（火入）的清酒。酵母與酵素仍保持活性，口感極度鮮活爽脆。"
+      },
+      {
+        id: "s13", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "原酒", kanji: "原酒", kana: "げんしゅ", romaji: "Genshu", speechText: "原酒、げんしゅ",
+        desc: "壓榨後未加水稀釋調整酒精濃度的清酒。酒精濃度通常較高（18%~20%），香氣與口感極度濃郁。"
+      },
+      {
+        id: "s14", cat: "shibori", categoryName: "壓榨階段與工藝",
+        zh: "生原酒", kanji: "生原酒", kana: "なまげんしゅ", romaji: "Nama Genshu", speechText: "生原酒、なまげんしゅ",
+        desc: "既未經過加熱殺菌（生酒）、亦未加水稀釋（原酒）的最高純度酒款，完美呈現酒藏現場直榨口感。"
+      },
 
-      // 5. 設備與釀造工程 (Equipment & Steps)
+      // 5. 設備與釀造工程 (14)
       {
-        id: "e1",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "精米",
-        kanji: "精米",
-        kana: "せいまい",
-        romaji: "Seimai",
-        speechText: "精米、せいまい",
-        desc: "使用高速旋轉精米機磨去玄米外層蛋白質與脂肪的工藝工程。"
+        id: "e1", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "精米機", kanji: "精米機", kana: "せいまいき", romaji: "Seimaiki", speechText: "精米機、せいまいき",
+        desc: "使用金剛砂金屬輪高速摩擦研磨玄米外層的高科技專用精米設備。"
       },
       {
-        id: "e2",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "洗米 / 浸漬",
-        kanji: "洗米 / 浸漬",
-        kana: "せんまい / しんせき",
-        romaji: "Senmai / Shinseki",
-        speechText: "洗米、せんまい",
-        desc: "洗去白米表面糠粉並精確掌握吸水時間（高精米米粒吸水極快，需秒錶計時）。"
+        id: "e2", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "洗米 / 浸漬", kanji: "洗米・浸漬", kana: "せんまい・しんせき", romaji: "Senmai / Shinseki", speechText: "洗米、せんまい",
+        desc: "洗去白米表面糠粉並精確掌控吸水時間（高精米米粒吸水極快，需秒錶計時）。"
       },
       {
-        id: "e3",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "蒸米",
-        kanji: "蒸米",
-        kana: "むしまい / じょうまい",
-        romaji: "Mushimai / Jōmai",
-        speechText: "蒸米、むしまい",
+        id: "e3", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "蒸米", kanji: "蒸米", kana: "むしまい / じょうまい", romaji: "Mushimai / Jōmai", speechText: "蒸米、むしまい",
         desc: "用高溫蒸汽將白米蒸熟，使澱粉α化。理想蒸米狀態為「外硬內軟（外硬内軟）」。"
       },
       {
-        id: "e4",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "甑（蒸釜）",
-        kanji: "甑",
-        kana: "こしき",
-        romaji: "Koshiki",
-        speechText: "甑、こしき",
+        id: "e4", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "甑 (蒸釜)", kanji: "甑", kana: "こしき", romaji: "Koshiki", speechText: "甑、こしき",
         desc: "傳統用於高溫蒸米的圓形大蒸籠設備（現代亦有自動化金屬連續蒸米機）。"
       },
       {
-        id: "e5",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "麴室",
-        kanji: "麹室",
-        kana: "こうじむろ",
-        romaji: "Kōjimuro",
-        speechText: "麹室、こうじむろ",
+        id: "e5", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "麴室", kanji: "麹室", kana: "こうじむろ", romaji: "Kōjimuro", speechText: "麹室、こうじむろ",
         desc: "保持高溫高濕（約 30℃~35℃）專門培養米麴的無菌木室，全程培育約需 48 小時。"
       },
       {
-        id: "e6",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "製麴",
-        kanji: "製麹 / 麹造り",
-        kana: "せいきく / こうじづくり",
-        romaji: "Seikiku / Kōji-zukuri",
-        speechText: "製麹、せいきく",
-        desc: "在麴室中將黃麴菌孢子均勻撒在蒸米上培養的關鍵釀造工藝。"
+        id: "e6", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "製麴 / 種麴", kanji: "製麹・種麹", kana: "せいきく・たねこうじ", romaji: "Seikiku / Tanekōji", speechText: "製麹、せいきく",
+        desc: "在麴室中將黃麴菌孢子（種麴）均勻撒在蒸米上進行人工培養的靈魂釀造工藝。"
       },
       {
-        id: "e7",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "三段仕込",
-        kanji: "三段仕込み",
-        kana: "さんだんじこみ",
-        romaji: "Sandan-jikomi",
-        speechText: "三段仕込み、さんだんじこみ",
+        id: "e7", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "床揉 (播種工藝)", kanji: "床もみ", kana: "とかもみ", romaji: "Tokamomi", speechText: "床もみ、とかもみ",
+        desc: "在麴室大木床上將種麴孢子均勻揉入蒸米顆粒中的關鍵手藝動作。"
+      },
+      {
+        id: "e8", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "洗米機 (泡泡洗米)", kanji: "洗米機", kana: "せんまいき", romaji: "Senmaiki", speechText: "洗米機、せんまいき",
+        desc: "利用氣泡水流溫和清洗高精米（如精米 35%）的專用設備，防止米粒在摩擦中破裂。"
+      },
+      {
+        id: "e9", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "三段仕込", kanji: "三段仕込み", kana: "さんだんじこみ", romaji: "Sandan-jikomi", speechText: "三段仕込み、さんだんじこみ",
         desc: "分三天三階段（初添、仲添、留添）逐步投入蒸米、米麴與水，控制酸度以防止雜菌繁殖。"
       },
       {
-        id: "e8",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "醪 (酒醪)",
-        kanji: "醪",
-        kana: "もろみ",
-        romaji: "Moromi",
-        speechText: "醪、もろみ",
-        desc: "米、米麴、水與酒母混合後在發酵槽中進行發酵的乳白色黏稠酒液。"
+        id: "e10", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "醪 (發酵酒醪)", kanji: "醪", kana: "もろみ", romaji: "Moromi", speechText: "醪、もろみ",
+        desc: "米、米麴、水與酒母混合後在發酵槽中進行並行複發酵的乳白色黏稠酒液。"
       },
       {
-        id: "e9",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "上槽 / 火入",
-        kanji: "上槽 / 火入れ",
-        kana: "じょうそう / ひいれ",
-        romaji: "Jōsō / Hi-ire",
-        speechText: "火入れ、ひいれ",
-        desc: "上槽即壓榨；火入即約 60℃~65℃ 低溫加熱殺菌。未經過火入處理由此稱為「生酒（Namazake）」"
+        id: "e11", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "櫂棒 (攪拌棒)", kanji: "櫂棒", kana: "かいぼう", romaji: "Kaibō", speechText: "櫂棒、かいぼう",
+        desc: "藏人用來手動攪拌酒母或發酵槽內醪液、調控溫度與促進發酵均勻的長木棒。"
       },
       {
-        id: "e10",
-        cat: "equipment",
-        categoryName: "設備與釀造工程",
-        zh: "杉玉 (酒林)",
-        kanji: "杉玉 / 酒林",
-        kana: "すぎだま / さかばやし",
-        romaji: "Sugidama / Sakabayashi",
-        speechText: "杉玉、すぎだま",
+        id: "e12", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "火入 (加熱殺菌)", kanji: "火入れ", kana: "ひいれ", romaji: "Hi-ire", speechText: "火入れ、ひいれ",
+        desc: "用約 60℃~65℃ 低溫加熱殺菌並停止酵素活性的工藝。通常在貯藏前與裝瓶前各執行一次。"
+      },
+      {
+        id: "e13", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "貯藏 / 熟成", kanji: "貯蔵・熟成", kana: "ちょぞう・じゅくせい", romaji: "Chozō / Jukusei", speechText: "貯蔵、ちょぞう",
+        desc: "將壓榨後的清酒置於低溫酒槽或瓶中靜置陳放，讓質地變得更加圓潤滑順的熟成階段。"
+      },
+      {
+        id: "e14", cat: "equipment", categoryName: "設備與釀造工程",
+        zh: "杉玉 (酒林)", kanji: "杉玉・酒林", kana: "すぎだま・さかばやし", romaji: "Sugidama / Sakabayashi", speechText: "杉玉、すぎだま",
         desc: "藏元門口懸掛的杉葉球。每年新酒壓榨上市懸掛綠色新球，隨時間變為棕色代表酒款逐漸熟成。"
       },
 
-      // 6. 現場導覽用語 (Tour Phrases)
+      // 6. 現場導覽與文化 (12)
       {
-        id: "t1",
-        cat: "tour",
-        categoryName: "現場導覽用語",
-        zh: "目前正在發酵中",
-        kanji: "ただいま発酵中です",
-        kana: "ただいまはっこうちゅうです",
-        romaji: "Tadaima hakkō chū desu",
-        speechText: "ただいま発酵中です",
-        desc: "參觀發酵槽區時，導覽人員介紹發酵槽內酵母運作狀況常聽到的句型。"
+        id: "t1", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "酒藏見學 (導覽參訪)", kanji: "蔵見学", kana: "くらけんがく", romaji: "Kura Kengaku", speechText: "蔵見学、くらけんがく",
+        desc: "走入釀酒廠內部，在導覽人員引領下實地觀摩麴室、發酵槽、壓榨設備與聽取歷史解說的體驗。"
       },
       {
-        id: "t2",
-        cat: "tour",
-        categoryName: "現場導覽用語",
-        zh: "剛壓榨出來的新酒",
-        kanji: "絞りたて",
-        kana: "しぼりたて",
-        romaji: "Shiboritate",
-        speechText: "絞りたて、しぼりたて",
+        id: "t2", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "試飲 (品味體驗)", kanji: "試飲", kana: "しいん", romaji: "Shi-in", speechText: "試飲、しいん",
+        desc: "在酒藏直營賣店或導覽尾聲品嚐多款清酒（司機請務必選擇無酒精或將瓶裝帶回飯店）。"
+      },
+      {
+        id: "t3", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "仕込み水 (釀造水試飲)", kanji: "仕込み水", kana: "しこみみず", romaji: "Shikomi-mizu", speechText: "仕込み水、しこみみず",
+        desc: "酒藏釀酒直接使用的天然水。見學現場常設有汲水區供遊客品嚐原汁原味的水源。"
+      },
+      {
+        id: "t4", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "目前正在發酵中", kanji: "ただいま発酵中です", kana: "ただいまはっこうちゅうです", romaji: "Tadaima hakkō chū desu", speechText: "ただいま発酵中です",
+        desc: "參觀發酵槽區時，導覽人員介紹發酵槽內酵母運作狀況常聽到的說明句型。"
+      },
+      {
+        id: "t5", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "剛壓榨出來的新酒", kanji: "絞りたて", kana: "しぼりたて", romaji: "Shiboritate", speechText: "絞りたて、しぼりたて",
         desc: "指季節限定、剛從壓榨機榨出未經過長時間陳放的新鮮酒款，帶微氣泡感與新鮮果香。"
       },
       {
-        id: "t3",
-        cat: "tour",
-        categoryName: "現場導覽用語",
-        zh: "無濾過生原酒",
-        kanji: "無濾過生原酒",
-        kana: "むろかなまげんしゅ",
-        romaji: "Muroka Nama Genshu",
-        speechText: "無濾過生原酒、むろかなまげんしゅ",
-        desc: "未過濾（無濾過）、未加熱殺菌（生酒）、未加水稀釋（原酒）的三重原始純粹口感清酒。"
+        id: "t6", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "冷卸酒 (秋限定)", kanji: "ひやおろし", kana: "ひやおろし", romaji: "Hiyaoroshi", speechText: "ひやおろし",
+        desc: "冬季釀造、春季火入後經整個夏季低溫熟成，秋天不進行第二次火入直接出貨的圓潤秋季限定酒。"
       },
       {
-        id: "t4",
-        cat: "tour",
-        categoryName: "現場導覽用語",
-        zh: "釀造水 / 仕込み水",
-        kanji: "仕込み水",
-        kana: "しこみみず",
-        romaji: "Shikomi-mizu",
-        speechText: "仕込み水、しこみみず",
-        desc: "酒藏釀酒直接使用的天然水。見學現場常設有汲水區供遊客品嚐原汁原味的水源。"
+        id: "t7", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "初壓酒 (冬限定)", kanji: "初しぼり", kana: "はつしぼり", romaji: "Hatsushibori", speechText: "初しぼり、はつしぼり",
+        desc: "每年釀造季（約 11 月至 1 月）第一批壓榨出來的新酒。香氣奔放新鮮，具極強季節感。"
+      },
+      {
+        id: "t8", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "古酒 / 長期熟成酒", kanji: "古酒・長期熟成酒", kana: "こしゅ・ちょうきじゅくせいしゅ", romaji: "Koshu", speechText: "古酒、こしゅ",
+        desc: "經過 3 年以上常溫或低溫熟成的清酒。呈現琥珀色澤，帶有乾果、焦糖、堅果與紹興酒般濃郁熟成香。"
+      },
+      {
+        id: "t9", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "四合瓶 (720ml)", kanji: "四合瓶", kana: "しごうびん", romaji: "Shigōbin", speechText: "四合瓶、しごうびん",
+        desc: "日本最普及的標準 720毫升清酒瓶尺寸（一合 = 180ml，四合 = 720ml）。"
+      },
+      {
+        id: "t10", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "一升瓶 (1.8L)", kanji: "一升瓶", kana: "いっしょうびん", romaji: "Isshōbin", speechText: "Isshōbin", speechText: "一升瓶、いっしょうびん",
+        desc: "傳統大容量 1.8 公升清酒瓶尺寸（十合 = 一升 = 1800ml），居酒屋或祭典極常見。"
+      },
+      {
+        id: "t11", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "豬口 / 咕嚕盃 (小酒杯)", kanji: "お猪口・ぐい呑み", kana: "おちょこ・ぐいのみ", romaji: "Ochoko / Guinomi", speechText: "お猪口、おちょこ",
+        desc: "傳統陶瓷清酒小酒杯。底層有藍色雙心圓圈者稱為「蛇之目（蛇の目）」，用於鑑賞酒質清澈度與色澤。"
+      },
+      {
+        id: "t12", cat: "tour", categoryName: "現場導覽與文化",
+        zh: "枡 (杉木酒方木盒)", kanji: "枡 / 枡", kana: "ます", romaji: "Masu", speechText: "枡、ます",
+        desc: "日本杉木製成的四方形傳統酒器。常用於慶典溢酒（こぼれ酒）品飲，散發優雅淡雅的杉木香。"
       }
     ];
 
@@ -748,7 +653,7 @@
       { id: 'moto', name: '各種酛法', icon: 'fa-flask' },
       { id: 'shibori', name: '壓榨階段與工藝', icon: 'fa-filter' },
       { id: 'equipment', name: '設備與釀造工程', icon: 'fa-gears' },
-      { id: 'tour', name: '現場導覽用語', icon: 'fa-comments' },
+      { id: 'tour', name: '現場導覽與文化', icon: 'fa-comments' },
     ];
 
     // App State Management
@@ -949,7 +854,7 @@
       document.getElementById('currentFilterLabel').innerText = labelText;
     }
 
-    // Render All Cards for Active Filter (Unrestricted List)
+    // Render All Cards (Unrestricted List with enlarged 1.15rem text)
     function renderAllCards() {
       const container = document.getElementById('cardListWrapper');
       const emptyState = document.getElementById('emptyState');
@@ -995,7 +900,7 @@
             </div>
 
             <!-- Card Body: Terms & Furigana -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <!-- Chinese Term -->
                 <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">
@@ -1030,9 +935,9 @@
               </button>
             </div>
 
-            <!-- Card Explanation -->
-            <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 text-xs sm:text-sm text-slate-600 leading-relaxed">
-              <p>${item.desc}</p>
+            <!-- Card Explanation (Enlarged by 2 levels to 1.15rem / 18px) -->
+            <div class="bg-slate-50/90 rounded-xl p-3.5 sm:p-4 border border-slate-200/80 font-normal">
+              <p class="desc-text">${item.desc}</p>
             </div>
           </div>
         `;
