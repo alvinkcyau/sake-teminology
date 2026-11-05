@@ -187,35 +187,25 @@
     </div>
   </div>
 
-  <!-- Progress Bar & Status Bar -->
+  <!-- Status Bar -->
   <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[108px] z-20">
-    <div class="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between text-xs text-slate-600">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between text-xs text-slate-600">
       <div class="flex items-center space-x-2">
         <span id="resultCountBadge" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold border border-slate-200">
           共 0 個詞彙
         </span>
-        <span id="currentFilterLabel" class="text-amber-700 font-medium hidden sm:inline-block">
-          ● 全部
+        <span id="currentFilterLabel" class="text-amber-700 font-medium truncate">
+          ● 全部主題
         </span>
       </div>
-
-      <!-- Page Indicator Badge -->
-      <div class="flex items-center space-x-2">
-        <span class="font-semibold text-slate-700">第 <span id="currentPageNum" class="text-amber-600 font-bold">1</span> / <span id="totalPagesNum">1</span> 頁</span>
-      </div>
-    </div>
-
-    <!-- Top Progress Line -->
-    <div class="w-full bg-slate-200 h-1">
-      <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-amber-600 h-1 transition-all duration-300" style="width: 0%"></div>
     </div>
   </div>
 
-  <!-- Main Flashcard Container (3 items per page) -->
-  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 pb-32 sm:pb-36">
-    <!-- Touch Swipe Area -->
-    <div id="cardSwipeWrapper" class="space-y-4 min-h-[420px]">
-      <!-- 3 Vocabulary Cards will render here -->
+  <!-- Main Flashcard Container (All items in continuous scrollable list) -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-4 pb-20">
+    <!-- Card Container -->
+    <div id="cardListWrapper" class="space-y-4 min-h-[300px]">
+      <!-- All Vocabulary Cards will render here -->
     </div>
 
     <!-- Empty State -->
@@ -231,43 +221,17 @@
     </div>
   </main>
 
-  <!-- Sticky Bottom Navigation Controls (with Safe Area Inset Padding) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg z-30 pt-2.5 pb-safe px-4">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-      
-      <!-- Previous Button -->
-      <button 
-        id="prevBtn" 
-        onclick="prevPage()"
-        class="flex-1 max-w-[150px] flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm active:scale-95"
-      >
-        <i class="fa-solid fa-chevron-left text-xs"></i>
-        <span>上一頁</span>
-      </button>
-
-      <!-- Center Page Selector Dropdown -->
-      <div class="flex items-center space-x-1">
-        <select 
-          id="pageSelect" 
-          onchange="jumpToPage(this.value)" 
-          class="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:border-amber-500 text-center cursor-pointer"
-        >
-          <!-- Options populated dynamically -->
-        </select>
-      </div>
-
-      <!-- Next Button -->
-      <button 
-        id="nextBtn" 
-        onclick="nextPage()"
-        class="flex-1 max-w-[150px] flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-navy-900 text-white font-semibold text-xs sm:text-sm hover:bg-navy-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md active:scale-95"
-      >
-        <span>下一頁</span>
-        <i class="fa-solid fa-chevron-right text-xs"></i>
-      </button>
-
-    </div>
-  </nav>
+  <!-- Floating Back to Top Button (Bottom-Left) -->
+  <button 
+    id="scrollTopBtn" 
+    onclick="scrollToTop()" 
+    style="bottom: max(1.25rem, env(safe-area-inset-bottom));"
+    class="fixed left-4 z-40 hidden items-center space-x-2 px-3.5 py-2.5 rounded-full bg-navy-900/90 hover:bg-navy-950 text-white text-xs font-bold shadow-xl border border-slate-700/80 backdrop-blur transition-all duration-300 active:scale-95"
+    title="返到頁頂"
+  >
+    <i class="fa-solid fa-arrow-up text-amber-400"></i>
+    <span>頁頂</span>
+  </button>
 
   <!-- Toast Message Box -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center space-x-2">
@@ -794,8 +758,6 @@
     let isDrawerOpen = false;
     let bookmarks = new Set(JSON.parse(localStorage.getItem('sake_bookmarks') || '[]'));
     let filteredList = [...sakeGlossaryData];
-    let currentPage = 1;
-    const ITEMS_PER_PAGE = 3;
     let speechSynth = window.speechSynthesis;
     let playingItemId = null;
 
@@ -804,8 +766,7 @@
       renderDrawerCategories();
       updateBookmarksCountUI();
       applyFiltersAndRender();
-      setupSwipeEvents();
-      setupKeyboardEvents();
+      setupScrollListener();
     });
 
     // Toggle Category Drawer Overlay
@@ -817,7 +778,6 @@
 
       if (isDrawerOpen) {
         overlay.classList.remove('hidden');
-        // Trigger animation
         requestAnimationFrame(() => {
           overlay.classList.remove('opacity-0');
           panel.classList.remove('-translate-y-full');
@@ -879,32 +839,31 @@
       currentCategory = catId;
       isBookmarkOnly = false;
       
-      // Update bookmark toggle UI button
       document.getElementById('bookmarkToggleBtn').classList.remove('bg-amber-500', 'text-navy-950');
       document.getElementById('bookmarkToggleBtn').classList.add('bg-navy-800', 'text-slate-200');
       document.getElementById('bookmarkIcon').className = 'fa-regular fa-star text-amber-400';
 
-      // Update active category badge in header button
       const catObj = categories.find(c => c.id === catId);
       document.getElementById('activeCategoryBadge').innerText = catObj ? catObj.name : '全部';
 
       renderDrawerCategories();
-      toggleCategoryDrawer(false); // Close drawer
-      applyFiltersAndRender(true);
+      toggleCategoryDrawer(false);
+      applyFiltersAndRender();
+      scrollToTop();
     }
 
     // Search Handler
     function handleSearch() {
       searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', searchQuery === '');
-      applyFiltersAndRender(true);
+      applyFiltersAndRender();
     }
 
     function clearSearch() {
       document.getElementById('searchInput').value = '';
       searchQuery = '';
       document.getElementById('clearSearchBtn').classList.add('hidden');
-      applyFiltersAndRender(true);
+      applyFiltersAndRender();
     }
 
     // Bookmark Filter Toggle
@@ -928,7 +887,7 @@
       }
 
       renderDrawerCategories();
-      applyFiltersAndRender(true);
+      applyFiltersAndRender();
     }
 
     function toggleItemBookmark(id, event) {
@@ -943,11 +902,7 @@
       localStorage.setItem('sake_bookmarks', JSON.stringify([...bookmarks]));
       updateBookmarksCountUI();
 
-      if (isBookmarkOnly) {
-        applyFiltersAndRender();
-      } else {
-        renderCurrentPageCards();
-      }
+      applyFiltersAndRender();
     }
 
     function updateBookmarksCountUI() {
@@ -955,19 +910,16 @@
     }
 
     // Main Filter Logic
-    function applyFiltersAndRender(resetPage = false) {
+    function applyFiltersAndRender() {
       filteredList = sakeGlossaryData.filter(item => {
-        // Category Filter
         if (!isBookmarkOnly && currentCategory !== 'all' && item.cat !== currentCategory) {
           return false;
         }
 
-        // Bookmark Filter
         if (isBookmarkOnly && !bookmarks.has(item.id)) {
           return false;
         }
 
-        // Search Query Matching
         if (searchQuery !== '') {
           const matchZh = item.zh.toLowerCase().includes(searchQuery);
           const matchKanji = item.kanji.toLowerCase().includes(searchQuery);
@@ -980,24 +932,14 @@
         return true;
       });
 
-      if (resetPage) {
-        currentPage = 1;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(filteredList.length / ITEMS_PER_PAGE));
-      if (currentPage > totalPages) {
-        currentPage = totalPages;
-      }
-
-      updateStatusHeader(totalPages);
-      renderCurrentPageCards();
-      updateNavigationUI(totalPages);
+      updateStatusHeader();
+      renderAllCards();
     }
 
-    function updateStatusHeader(totalPages) {
+    function updateStatusHeader() {
       document.getElementById('resultCountBadge').innerText = `共 ${filteredList.length} 個詞彙`;
       
-      let labelText = "● 全部";
+      let labelText = "● 全部主題";
       if (isBookmarkOnly) {
         labelText = "★ 我的收藏";
       } else {
@@ -1005,18 +947,11 @@
         if (matchedCat) labelText = `● ${matchedCat.name}`;
       }
       document.getElementById('currentFilterLabel').innerText = labelText;
-
-      document.getElementById('currentPageNum').innerText = filteredList.length > 0 ? currentPage : 0;
-      document.getElementById('totalPagesNum').innerText = totalPages;
-
-      // Progress Bar percentage
-      const progressPercent = filteredList.length > 0 ? (currentPage / totalPages) * 100 : 0;
-      document.getElementById('progressBar').style.width = `${progressPercent}%`;
     }
 
-    // Render 3 Cards for Current Page
-    function renderCurrentPageCards(animationClass = 'slide-enter-next') {
-      const container = document.getElementById('cardSwipeWrapper');
+    // Render All Cards for Active Filter (Unrestricted List)
+    function renderAllCards() {
+      const container = document.getElementById('cardListWrapper');
       const emptyState = document.getElementById('emptyState');
 
       if (filteredList.length === 0) {
@@ -1026,14 +961,10 @@
       }
 
       emptyState.classList.add('hidden');
-      const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-      const pageItems = filteredList.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-      container.className = `space-y-4 min-h-[420px] ${animationClass}`;
-
-      container.innerHTML = pageItems.map((item, index) => {
+      container.innerHTML = filteredList.map((item, index) => {
         const isBookmarked = bookmarks.has(item.id);
-        const itemGlobalIndex = startIndex + index + 1;
+        const itemGlobalIndex = index + 1;
         const isPlaying = playingItemId === item.id;
 
         return `
@@ -1084,7 +1015,7 @@
 
               <!-- Audio TTS Speaker Button -->
               <button 
-                onclick="playAudio('${item.id}', '${escapeSpeechText(item.speechText)}', this)" 
+                onclick="playAudio('${item.id}', '${escapeSpeechText(item.speechText)}')" 
                 class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition shadow-sm active:scale-95 shrink-0 ${
                   isPlaying 
                     ? 'bg-amber-500 text-navy-950 border border-amber-600 ring-2 ring-amber-400/40' 
@@ -1119,22 +1050,22 @@
     }
 
     // Audio Speech Synthesis (TTS)
-    function playAudio(itemId, speechText, btnElement) {
+    function playAudio(itemId, speechText) {
       if (!('speechSynthesis' in window)) {
         showToast('您的裝置不支援語音合成發音');
         return;
       }
 
-      speechSynth.cancel(); // Stop active speech
+      speechSynth.cancel();
 
       if (playingItemId === itemId) {
         playingItemId = null;
-        renderCurrentPageCards('');
+        renderAllCards();
         return;
       }
 
       playingItemId = itemId;
-      renderCurrentPageCards('');
+      renderAllCards();
 
       const utterance = new SpeechSynthesisUtterance(speechText);
       utterance.lang = 'ja-JP';
@@ -1148,63 +1079,17 @@
 
       utterance.onend = () => {
         playingItemId = null;
-        renderCurrentPageCards('');
+        renderAllCards();
       };
 
       utterance.onerror = (e) => {
         console.warn('SpeechSynthesis error:', e);
         playingItemId = null;
-        renderCurrentPageCards('');
+        renderAllCards();
         showToast('語音播放遇到問題');
       };
 
       speechSynth.speak(utterance);
-    }
-
-    // Update Bottom Navigation UI & Dropdown
-    function updateNavigationUI(totalPages) {
-      const prevBtn = document.getElementById('prevBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      const pageSelect = document.getElementById('pageSelect');
-
-      prevBtn.disabled = currentPage <= 1 || filteredList.length === 0;
-      nextBtn.disabled = currentPage >= totalPages || filteredList.length === 0;
-
-      pageSelect.innerHTML = Array.from({ length: totalPages }, (_, i) => i + 1)
-        .map(p => `<option value="${p}" ${p === currentPage ? 'selected' : ''}>第 ${p} / ${totalPages} 頁</option>`)
-        .join('');
-
-      pageSelect.disabled = filteredList.length === 0;
-    }
-
-    // Pagination Handlers
-    function prevPage() {
-      if (currentPage > 1) {
-        currentPage--;
-        renderCurrentPageCards('slide-enter-prev');
-        updateStatusHeader(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
-        updateNavigationUI(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
-        scrollToTopContainer();
-      }
-    }
-
-    function nextPage() {
-      const totalPages = Math.ceil(filteredList.length / ITEMS_PER_PAGE);
-      if (currentPage < totalPages) {
-        currentPage++;
-        renderCurrentPageCards('slide-enter-next');
-        updateStatusHeader(totalPages);
-        updateNavigationUI(totalPages);
-        scrollToTopContainer();
-      }
-    }
-
-    function jumpToPage(pageVal) {
-      currentPage = parseInt(pageVal, 10);
-      renderCurrentPageCards('slide-enter-next');
-      updateStatusHeader(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
-      updateNavigationUI(Math.ceil(filteredList.length / ITEMS_PER_PAGE));
-      scrollToTopContainer();
     }
 
     function resetFilters() {
@@ -1217,61 +1102,26 @@
       document.getElementById('bookmarkIcon').className = 'fa-regular fa-star text-amber-400';
       document.getElementById('activeCategoryBadge').innerText = '全部';
       renderDrawerCategories();
-      applyFiltersAndRender(true);
+      applyFiltersAndRender();
+      scrollToTop();
     }
 
-    function scrollToTopContainer() {
-      window.scrollTo({ top: 90, behavior: 'smooth' });
-    }
-
-    // Touch Swipe Gesture Handling
-    function setupSwipeEvents() {
-      let touchStartX = 0;
-      let touchEndX = 0;
-      let touchStartY = 0;
-      let touchEndY = 0;
-
-      const swipeTarget = document.getElementById('cardSwipeWrapper');
-
-      swipeTarget.addEventListener('touchstart', e => {
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-      }, { passive: true });
-
-      swipeTarget.addEventListener('touchend', e => {
-        touchEndX = e.changedTouches[0].screenX;
-        touchEndY = e.changedTouches[0].screenY;
-        handleSwipeGesture();
-      }, { passive: true });
-
-      function handleSwipeGesture() {
-        const diffX = touchEndX - touchStartX;
-        const diffY = touchEndY - touchStartY;
-
-        if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
-          if (diffX < 0) {
-            nextPage(); // Swipe Left -> Next Page
-          } else {
-            prevPage(); // Swipe Right -> Previous Page
-          }
-        }
-      }
-    }
-
-    // Keyboard Arrow Keys Navigation
-    function setupKeyboardEvents() {
-      window.addEventListener('keydown', e => {
-        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') {
-          return;
-        }
-        if (e.key === 'ArrowLeft') {
-          prevPage();
-        } else if (e.key === 'ArrowRight') {
-          nextPage();
-        } else if (e.key === 'Escape' && isDrawerOpen) {
-          toggleCategoryDrawer(false);
+    // Scroll Listener for Bottom-Left Back-to-Top Button
+    function setupScrollListener() {
+      const btn = document.getElementById('scrollTopBtn');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 220) {
+          btn.classList.remove('hidden');
+          btn.classList.add('flex');
+        } else {
+          btn.classList.add('hidden');
+          btn.classList.remove('flex');
         }
       });
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // Toast Message System
