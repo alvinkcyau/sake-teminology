@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>清酒酒藏見學中日語字典 (Sake Brewery Glossary)</title>
+  <title>清酒酒藏見學與SSI品鑑字典 (Sake Glossary)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
@@ -63,7 +63,7 @@
       letter-spacing: 0.05em;
     }
 
-    /* Adjusted explanation text size (0.975rem / 15.5px, line-height 1.55) */
+    /* Adjusted explanation text size */
     .desc-text {
       font-size: 0.975rem !important;
       line-height: 1.55 !important;
@@ -117,8 +117,8 @@
           <i class="fa-solid fa-wine-bottle"></i>
         </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold tracking-wide text-white leading-tight truncate">清酒酒藏字典 (101詞)</h1>
-          <p class="text-[10px] text-amber-400/90 font-medium">Sake Brewery Glossary</p>
+          <h1 id="appHeaderTitle" class="text-sm sm:text-base font-bold tracking-wide text-white leading-tight truncate">清酒酒藏與品鑑字典 (203詞)</h1>
+          <p class="text-[10px] text-amber-400/90 font-medium">Sake Brewery, Vessels, Tasting & Top Brands</p>
         </div>
       </div>
 
@@ -142,7 +142,7 @@
           type="text" 
           id="searchInput" 
           oninput="handleSearch()"
-          placeholder="搜尋中文、日文漢字、假名或 Romaji..."
+          placeholder="搜尋中文、日文、假名、銘柄或產地（如：十四代、新政、白鶴、獺祭）..."
           class="w-full bg-slate-800/80 text-slate-100 placeholder-slate-400 text-xs sm:text-sm pl-10 pr-9 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
         >
         <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs p-1">
@@ -230,7 +230,101 @@
 
   <!-- JavaScript Logic -->
   <script>
-    // Complete 101 Sake Brewery Glossary Terms across 6 Core Categories
+    // Custom SVG Vector Illustrations for Sake Vessels (酒器小圖示)
+    const vesselSVGs = {
+      tokkuri: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M25 8h14M27 8c0 6-3 9-3 12 0 4-9 10-9 22 0 9 7 14 17 14s17-5 17-14c0-12-9-18-9-22 0-3-3-6-3-12" fill="#fef3c7" fill-opacity="0.45"/>
+        <path d="M20 38c6 3 18 3 24 0" stroke="#d97706" stroke-width="2"/>
+        <ellipse cx="32" cy="8" rx="7" ry="2"/>
+      </svg>`,
+      katakuchi: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 24l10 2h30c3 0 6 3 6 7 0 11-9 19-22 19S12 44 12 33c0-3-2-6-4-9z" fill="#e0e7ff" fill-opacity="0.5"/>
+        <path d="M23 52h18" stroke-width="3"/>
+        <path d="M16 32c8 2 24 2 32 0" stroke="#d97706" stroke-width="1.8"/>
+      </svg>`,
+      choshi: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="32" cy="39" rx="14" ry="10" fill="#fef3c7" fill-opacity="0.55"/>
+        <path d="M18 39l-10-6M46 37l10-8" stroke-width="2.5"/>
+        <path d="M24 30h16l-2-4H26l-2 4z" fill="#d97706" fill-opacity="0.3"/>
+        <path d="M22 26c0-10 20-10 20 0" stroke="#b45309" stroke-width="2.5"/>
+      </svg>`,
+      chirori: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="18" width="22" height="34" rx="3" fill="#e2e8f0" fill-opacity="0.6"/>
+        <path d="M20 23l-7-3 7 6" fill="#e2e8f0"/>
+        <path d="M42 22h7c3 0 5 2 5 5v14c0 3-2 5-5 5h-7" stroke="#d97706" stroke-width="2.5"/>
+        <line x1="20" y1="28" x2="42" y2="28" stroke="#94a3b8" stroke-width="1.5"/>
+      </svg>`,
+      ochoko: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 18h28l-3 28c0 3-3 5-6 5H27c-3 0-6-2-6-5l-3-28z" fill="#ffffff"/>
+        <ellipse cx="32" cy="18" rx="14" ry="3.5" fill="#fef3c7"/>
+        <path d="M23 51h18" stroke-width="3"/>
+        <path d="M20 30c6 2 18 2 24 0" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="3 2"/>
+      </svg>`,
+      janome: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="32" cy="32" r="22" fill="#ffffff"/>
+        <circle cx="32" cy="32" r="14" stroke="#1d4ed8" stroke-width="3.5"/>
+        <circle cx="32" cy="32" r="7.5" stroke="#1d4ed8" stroke-width="3.5"/>
+      </svg>`,
+      guinomi: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 18c0 18 6 28 14 30h12c8-2 14-12 14-30H12z" fill="#fde68a" fill-opacity="0.45"/>
+        <ellipse cx="32" cy="18" rx="20" ry="4" fill="#fef3c7"/>
+        <rect x="24" y="48" width="16" height="5" rx="1" fill="#cbd5e1"/>
+      </svg>`,
+      hirahai: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 26c4 10 12 15 24 15s20-5 24-15H8z" fill="#fee2e2" fill-opacity="0.6"/>
+        <ellipse cx="32" cy="26" rx="24" ry="4" fill="#fecaca"/>
+        <path d="M24 41l-2 6h20l-2-6" fill="#dc2626" fill-opacity="0.25"/>
+      </svg>`,
+      masu: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="32,12 54,22 32,32 10,22" fill="#fde68a" fill-opacity="0.7"/>
+        <polygon points="10,22 32,32 32,52 10,42" fill="#fcd34d" fill-opacity="0.5"/>
+        <polygon points="54,22 32,32 32,52 54,42" fill="#f59e0b" fill-opacity="0.45"/>
+        <polygon points="32,16 47,22.5 32,29 17,22.5" stroke="#b45309" stroke-width="1.5"/>
+      </svg>`,
+      mokkiri: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="14" y="34" width="36" height="20" rx="2" fill="#fcd34d" fill-opacity="0.55"/>
+        <path d="M21 12h22l-2 22H23l-2-22z" fill="#e0f2fe" fill-opacity="0.8"/>
+        <path d="M21 15c-3 2-3 8-2 14M43 15c3 2 3 8 2 14" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="14" y1="41" x2="50" y2="41" stroke="#b45309" stroke-width="1.5"/>
+      </svg>`,
+      wineglass: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10h22c2 12-1 22-11 22S19 22 21 10z" fill="#e0f2fe" fill-opacity="0.5"/>
+        <path d="M21 21c5 2 17 2 22 0" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="32" y1="32" x2="32" y2="52"/>
+        <ellipse cx="32" cy="53" rx="11" ry="2.5"/>
+      </svg>`,
+      kiriko: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 14h32l-4 36H20l-4-36z" fill="#dbeafe" fill-opacity="0.6"/>
+        <path d="M18 26l14 12 14-12M19 38l13-12 13 12" stroke="#1d4ed8" stroke-width="1.6"/>
+        <line x1="32" y1="14" x2="32" y2="50" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="3 3"/>
+      </svg>`,
+      kandoko: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="10" y="26" width="44" height="26" rx="3" fill="#fed7aa" fill-opacity="0.6"/>
+        <path d="M18 26v-8h8v8M34 26v-10h10v10" fill="#e2e8f0"/>
+        <path d="M22 14c0-3 2-4 2-6M39 12c0-3 2-4 2-6" stroke="#f59e0b" stroke-width="2"/>
+      </svg>`,
+      kurojoka: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="32" cy="40" rx="18" ry="11" fill="#334155"/>
+        <path d="M14 40l-7-6M50 38l7-7" stroke-width="2.8"/>
+        <path d="M20 31c0-14 24-14 24 0" stroke="#d97706" stroke-width="2.5"/>
+        <ellipse cx="32" cy="30" rx="7" ry="2" fill="#64748b"/>
+      </svg>`,
+      tsunodaru: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="24" width="24" height="28" rx="3" fill="#dc2626" fill-opacity="0.8"/>
+        <path d="M20 28V10h4v14M44 28V10h-4v14" fill="#dc2626"/>
+        <line x1="20" y1="14" x2="44" y2="14" stroke="#1e293b" stroke-width="3"/>
+        <line x1="20" y1="33" x2="44" y2="33" stroke="#fef3c7" stroke-width="2"/>
+        <line x1="20" y1="43" x2="44" y2="43" stroke="#fef3c7" stroke-width="2"/>
+      </svg>`,
+      komodaru: `<svg viewBox="0 0 64 64" class="w-14 h-14 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 14h32c3 12 3 26 0 38H16c-3-12-3-26 0-38z" fill="#fef3c7"/>
+        <line x1="14" y1="23" x2="50" y2="23" stroke="#92400e" stroke-width="2.5"/>
+        <line x1="14" y1="43" x2="50" y2="43" stroke="#92400e" stroke-width="2.5"/>
+        <circle cx="32" cy="33" r="6" stroke="#dc2626" stroke-width="2"/>
+      </svg>`
+    };
+
+    // Complete 203 Sake Glossary Terms across 10 Core Categories
     const sakeGlossaryData = [
       // 1. 靈魂人物與指標 (12)
       { id: "p1", cat: "people", categoryName: "靈魂人物與指標", zh: "藏元 / 藏主", kanji: "蔵元", kana: "くらもと", romaji: "Kuramoto", speechText: "蔵元、くらもと", desc: "清酒酒廠（酒藏）的經營者、代表或擁有者家族。負責維護酒藏百年傳統、經營策略與整體營運方針。" },
@@ -272,7 +366,7 @@
       { id: "mo3", cat: "moto", categoryName: "各種酛法", zh: "高溫糖化酛", kanji: "高温糖化酛", kana: "こうおんとうかもと", romaji: "Kōon Tōka-moto", speechText: "高温糖化酛、こうおんとうかもと", desc: "將米與麴加熱至 55℃~60℃ 進行快速糖化兼高溫殺菌，冷卻後加乳酸與酵母。培育僅需 7-10 天，極度純淨無雜味。" },
       { id: "mo4", cat: "moto", categoryName: "各種酛法", zh: "生酛", kanji: "生酛", kana: "きもと", romaji: "Kimoto", speechText: "生酛、きもと", desc: "最古老傳統自然育菌法。藏人深夜手持木棒搗米（山卸），依靠環境中自然乳酸菌發酵 30 天，酒體厚實、酸度扎實。" },
       { id: "mo5", cat: "moto", categoryName: "各種酛法", zh: "山廢 (山卸廢止酛)", kanji: "山廃", kana: "やまはい", romaji: "Yamahai", speechText: "山廃、やまはい", desc: "廢除物理搗米（山卸）的傳統生酛法。利用水溫控制讓米麴自動溶解，保留濃郁複雜的穀物與天然酸度。" },
-      { id: "mo6", cat: "moto", categoryName: "各種酛法", zh: "菩提酛 / 水酛", kanji: "菩提酛・水酛", kana: "ぼだいもと・みずもと", romaji: "Bodaimoto / Mizumoto", speechText: "菩提酛、ぼだいもと", desc: "源自室町時代奈良菩提山正曆寺的古老工藝。利用生米浸泡發酵的「酸水」培育酒母，呈現可爾必思般甜酸乳酸感。" },
+      { id: "mo6", cat: "moto", categoryName: "各種酛法", zh: "菩提酛 / 水酛", kanji: "菩提酛・水酛", kana: "ぼだいもと・みずもと", romaji: "Bodaimoto / Mizumoto", speechText: "菩提酛、ぼだいもと", desc: "源自室町時代奈良菩提山正曆寺的古老工藝。利用生米浸泡發酵的「酸水（そやし水）」培育酒母，呈現可爾必思般甜酸乳酸感。" },
       { id: "mo7", cat: "moto", categoryName: "各種酛法", zh: "山卸 (手工搗米)", kanji: "山卸し", kana: "やまおろし", romaji: "Yama-oroshi", speechText: "山卸し、やまおろし", desc: "傳統生酛工藝中，多位藏人半夜手持木棒將木桶中的蒸米與米麴磨碎搗爛的極重體力勞動。" },
       { id: "mo8", cat: "moto", categoryName: "各種酛法", zh: "暖氣樽", kanji: "暖気樽", kana: "だきだる", romaji: "Dakidaru", speechText: "暖気樽、だきだる", desc: "放入酒母桶中央、裝有熱水或冰水的小型金屬/木製容器。藏人用其精確手動調控酒母培育溫升。" },
       { id: "mo9", cat: "moto", categoryName: "各種酛法", zh: "湧升階段", kanji: "湧き上がり", kana: "わきあがり", romaji: "Wakiagari", speechText: "湧き上がり、わきあがり", desc: "酒母培育過程中，酵母菌達到暴增頂峰、氣泡劇烈湧出表面並發出陣陣淡雅香味的關鍵階段。" },
@@ -295,7 +389,7 @@
       { id: "s14", cat: "shibori", categoryName: "壓榨階段與工藝", zh: "生原酒", kanji: "生原酒", kana: "なまげんしゅ", romaji: "Nama Genshu", speechText: "生原酒、なまげんしゅ", desc: "既未經過加熱殺菌（生酒）、亦未加水稀釋（原酒）的最高純度酒款，完美呈現酒藏現場直榨口感。" },
       { id: "s15", cat: "shibori", categoryName: "壓榨階段與工藝", zh: "貴釀酒", kanji: "貴醸酒", kana: "きじょうしゅ", romaji: "Kijōshu", speechText: "貴醸酒、きじょうしゅ", desc: "在三段仕込的最後階段（留添）不加水而直接加入清酒釀造的奢侈古法酒，甜度高且質地豐濃香醇。" },
 
-      // 5. 設備與造酒用具 (34 - 專注造酒用具與容器名詞)
+      // 5. 設備與造酒用具 (34)
       { id: "e1", cat: "equipment", categoryName: "設備與造酒用具", zh: "精米機", kanji: "精米機", kana: "せいまいき", romaji: "Seimaiki", speechText: "精米機、せいまいき", desc: "使用金剛砂金屬輪高速摩擦研磨玄米外層的高科技專用精米設備。" },
       { id: "e2", cat: "equipment", categoryName: "設備與造酒用具", zh: "泡洗米機", kanji: "気泡洗米機", kana: "きほうせんまいき", romaji: "Kihō Senmaiki", speechText: "洗米機、せんまいき", desc: "利用高壓水流氣泡溫和清洗高精米（如 35%）的專用設備，防止米粒在摩擦中碎裂。" },
       { id: "e3", cat: "equipment", categoryName: "設備與造酒用具", zh: "浸漬槽 / 浸漬桶", kanji: "浸漬タンク", kana: "しんせきたんく", romaji: "Shinseki Tanku", speechText: "浸漬タンク、しんせきたんく", desc: "洗米後精確計時控制米粒吸水量的專用浸泡容器。" },
@@ -331,7 +425,7 @@
       { id: "e33", cat: "equipment", categoryName: "設備與造酒用具", zh: "瓶內殺菌冷卻機", kanji: "パストライザー", kana: "ぱすとらいざー", romaji: "Pasteurizer", speechText: "パストライザー", desc: "將已裝瓶清酒進行淋浴式熱水低溫殺菌並隨後迅速冷噴降溫的高級設備（最大化保留吟釀香）。" },
       { id: "e34", cat: "equipment", categoryName: "設備與造酒用具", zh: "杉玉 (酒林)", kanji: "杉玉・酒林", kana: "すぎだま・さかばやし", romaji: "Sugidama / Sakabayashi", speechText: "杉玉、すぎだま", desc: "藏元門口懸掛的杉葉球。新酒上市為綠色，隨歲月轉棕代表酒已熟成。" },
 
-      // 6. 現場導覽與文化 (12)
+      // 6. 現場導覽與文化 (10)
       { id: "t1", cat: "tour", categoryName: "現場導覽與文化", zh: "酒藏見學 (導覽參訪)", kanji: "蔵見学", kana: "くらけんがく", romaji: "Kura Kengaku", speechText: "蔵見学、くらけんがく", desc: "走入釀酒廠內部，在導覽人員引領下實地觀摩麴室、發酵槽、壓榨設備與聽取歷史解說的體驗。" },
       { id: "t2", cat: "tour", categoryName: "現場導覽與文化", zh: "試飲 (品味體驗)", kanji: "試飲", kana: "しいん", romaji: "Shi-in", speechText: "試飲、しいん", desc: "在酒藏直營賣店或導覽尾聲品嚐多款清酒（司機請務必選擇無酒精或將瓶裝帶回飯店）。" },
       { id: "t3", cat: "tour", categoryName: "現場導覽與文化", zh: "仕込み水 (釀造水試飲)", kanji: "仕込み水", kana: "しこみみず", romaji: "Shikomi-mizu", speechText: "仕込み水、しこみみず", desc: "酒藏釀酒直接使用的天然水。見學現場常設有汲水區供遊客品嚐原汁原味的水源。" },
@@ -341,9 +435,162 @@
       { id: "t7", cat: "tour", categoryName: "現場導覽與文化", zh: "初壓酒 (冬限定)", kanji: "初しぼり", kana: "はつしぼり", romaji: "Hatsushibori", speechText: "初しぼり、はつしぼり", desc: "每年釀造季（約 11 月至 1 月）第一批壓榨出來的新酒。香氣奔放新鮮，具極強季節感。" },
       { id: "t8", cat: "tour", categoryName: "現場導覽與文化", zh: "古酒 / 長期熟成酒", kanji: "古酒・長期熟成酒", kana: "こしゅ・ちょうきじゅくせいしゅ", romaji: "Koshu", speechText: "古酒、こしゅ", desc: "經過 3 年以上常溫或低溫熟成的清酒。呈現琥珀色澤，帶有乾果、焦糖、堅果與紹興酒般濃郁熟成香。" },
       { id: "t9", cat: "tour", categoryName: "現場導覽與文化", zh: "四合瓶 (720ml)", kanji: "四合瓶", kana: "しごうびん", romaji: "Shigōbin", speechText: "四合瓶、しごうびん", desc: "日本最普及的標準 720毫升清酒瓶尺寸（一合 = 180ml，四合 = 720ml）。" },
-      { id: "t10", cat: "tour", categoryName: "現場導覽與文化", zh: "一升瓶 (1.8L)", kanji: "一升瓶", kana: "いっしょうびん", romaji: "Isshōbin", speechText: "Isshōbin", speechText: "一升瓶、いっしょうびん", desc: "傳統大容量 1.8 公升清酒瓶尺寸（十合 = 一升 = 1800ml），居酒屋或祭典極常見。" },
-      { id: "t11", cat: "tour", categoryName: "現場導覽與文化", zh: "豬口 / 咕嚕盃 (小酒杯)", kanji: "お猪口・ぐい呑み", kana: "おちょこ・ぐいのみ", romaji: "Ochoko / Guinomi", speechText: "お猪口、おちょこ", desc: "傳統陶瓷清酒小酒杯。底層有藍色雙心圓圈者稱為「蛇之目（蛇の目）」，用於鑑賞酒質清澈度與色澤。" },
-      { id: "t12", cat: "tour", categoryName: "現場導覽與文化", zh: "枡 (杉木酒方木盒)", kanji: "枡 / 枡", kana: "ます", romaji: "Masu", speechText: "枡、ます", desc: "日本杉木製成的四方形傳統酒器。常用於慶典溢酒（こぼれ酒）品飲，散發優雅淡雅的杉木香。" }
+      { id: "t10", cat: "tour", categoryName: "現場導覽與文化", zh: "一升瓶 (1.8L)", kanji: "一升瓶", kana: "いっしょうびん", romaji: "Isshōbin", speechText: "一升瓶、いっしょうびん", desc: "傳統大容量 1.8 公升清酒瓶尺寸（十合 = 一升 = 1800ml），居酒屋或祭典極常見。" },
+
+      // 7. 酒器與品飲器皿 (16 - 附專屬結構小圖)
+      { id: "v1", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "tokkuri", zh: "德利 (細頸酒壺)", kanji: "徳利", kana: "とっくり", romaji: "Tokkuri", speechText: "徳利、とっくり", desc: "最經典的陶瓷或玻璃注酒器，特徵為「細頸大肚」，既可隔水加熱溫酒（燗酒），亦能鎖住香氣，倒酒時會發出獨特的「トクトク」聲。" },
+      { id: "v2", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "katakuchi", zh: "片口 (單嘴廣口酒壺)", kanji: "片口", kana: "かたくち", romaji: "Katakuchi", speechText: "片口、かたくち", desc: "圓缽形、單側設有尖嘴（傾倒口）的傳統酒器。廣口設計讓清酒充分接觸空氣醒酒，特別適合盛裝生酒、吟釀或冷酒。" },
+      { id: "v3", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "choshi", zh: "銚子 (長柄祭典注酒器)", kanji: "銚子", kana: "ちょうし", romaji: "Chōshi", speechText: "銚子、ちょうし", desc: "帶有拱形提把與細長壺嘴的傳統金屬或漆器酒壺，多用於正月飲屠蘇酒、神道婚禮（三三九度）等正式儀式。" },
+      { id: "v4", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "chirori", zh: "ちろり (錫/銅製溫酒壺)", kanji: "ちろり・銚釐", kana: "ちろり", romaji: "Chirori", speechText: "ちろり", desc: "圓筒形、側邊附有藤編或木製防燙提把的錫或銅製注酒器。導熱極快，專用於放入熱水鍋中快速精準溫酒（燗酒）。" },
+      { id: "v5", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "ochoko", zh: "豬口 (標準小酒杯)", kanji: "お猪口", kana: "おちょこ", romaji: "Ochoko", speechText: "お猪口、おちょこ", desc: "日本最普及的小型圓筒陶瓷飲酒杯（容量約 30~50ml），杯壁較薄、口徑適中，適合小口細酌溫酒或本釀造。" },
+      { id: "v6", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "janome", zh: "蛇之目豬口 (專業鑑酒杯)", kanji: "蛇の目猪口", kana: "じゃのめおちょこ", romaji: "Janome Ochoko", speechText: "蛇の目猪口、じゃのめおちょこ", desc: "白瓷杯底繪有兩圈靛藍色同心圓的專業品鑑杯（一合 180ml 或五勺 90ml）。利用白底與藍圈對比檢查酒液的色澤與清澈度。" },
+      { id: "v7", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "guinomi", zh: "咕嚕盃 (大口厚實酒杯)", kanji: "ぐい呑み", kana: "ぐいのみ", romaji: "Guinomi", speechText: "ぐい呑み、ぐいのみ", desc: "比お猪口更大更深的陶瓷或木製酒杯（容量約 60~100ml），源自「ぐいっと飲む（大口暢飲）」，常見備前燒、九谷燒等作家名器。" },
+      { id: "v8", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "hirahai", zh: "平盃 (淺廣口碟形杯)", kanji: "平盃", kana: "ひらはい", romaji: "Hirahai", speechText: "平盃、ひらはい", desc: "杯身極淺、杯口寬闊的碟狀酒杯。酒液接觸舌面面積大，能瞬間放大米香與醇厚旨味，常用於濃醇純米酒或慶典朱漆杯。" },
+      { id: "v9", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "masu", zh: "枡 (日本杉木方盒)", kanji: "枡", kana: "ます", romaji: "Masu", speechText: "枡、ます", desc: "以日本扁柏（檜木）或杉木製成的四方形傳統量器（常見一合 180ml 規格），木質清香會融入酒中，適合搭配淡麗爽酒。" },
+      { id: "v10", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "mokkiri", zh: "もっきり (溢酒組合)", kanji: "もっきり・盛り切り", kana: "もっきり", romaji: "Mokkiri", speechText: "もっきり", desc: "居酒屋經典豪邁喝法：將玻璃杯置於木枡（或小碟）中央，倒酒直至滿出玻璃杯並盛滿下方木枡，象徵店家熱情款待。" },
+      { id: "v11", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "wineglass", zh: "葡萄酒杯 (香型清酒杯)", kanji: "ワイングラス", kana: "わいんぐらす", romaji: "Wine Glass", speechText: "ワイングラス", desc: "現代品飲「薫酒（大吟釀、吟釀）」的標準器皿。鬱金香杯腹能凝聚蘋果與香蕉般的華麗吟釀香，引導酒液流向舌尖感受甘甜。" },
+      { id: "v12", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "kiriko", zh: "切子玻璃杯 (冷酒雕花杯)", kanji: "切子グラス", kana: "きりこぐらす", romaji: "Kiriko Glass", speechText: "切子グラス、きりこぐらす", desc: "江戶切子或薩摩切子等手工雕花水晶玻璃杯。透明質感與冰涼觸感極適合盛裝冰鎮冷酒或微氣泡清酒。" },
+      { id: "v13", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "kandoko", zh: "燗銅壺 (隔水溫酒箱)", kanji: "燗銅壺", kana: "かんどうこ", romaji: "Kandōko", speechText: "燗銅壺、かんどうこ", desc: "居酒屋吧台常見的銅製方形熱水箱，內置炭火或電熱管，將「ちろり」或「德利」放入熱水中隔水緩慢加熱溫酒。" },
+      { id: "v14", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "kurojoka", zh: "黑千代香 (薩摩直火酒壺)", kanji: "黒千代香", kana: "くろぢょか", romaji: "Kurojoka", speechText: "黒千代香、くろぢょか", desc: "鹿兒島薩摩燒特有的扁平黑陶壺（原用於前割燒酎，亦可用於清酒溫酒），耐熱性極佳，可直接置於炭火上溫熱。" },
+      { id: "v15", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "tsunodaru", zh: "角樽 (雙角紅漆賀禮樽)", kanji: "角樽", kana: "つのだる", romaji: "Tsunodaru", speechText: "角樽、つのだる", desc: "左右兩側木板向上延伸如雙角、中間橫貫提把的傳統朱漆木樽。日本古代用於婚嫁納采、節慶贈禮的吉祥酒器。" },
+      { id: "v16", cat: "vessels", categoryName: "酒器與品飲器皿", svgKey: "komodaru", zh: "菰樽 (鏡開慶典草編桶)", kanji: "菰樽", kana: "こもだる", romaji: "Komodaru", speechText: "菰樽、こもだる", desc: "外層包覆稻草編織「菰（Komo）」並印有酒造商標的杉木大酒桶（常見四斗 72L），用於開幕或慶典「鏡開（鏡開き）」敲蓋儀式。" },
+
+      // 8. SSI 四大分類與品鑑詞彙 (48)
+      {
+        id: "ssi1", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙",
+        zh: "薰酒 (香氣高いタイプ)", kanji: "薫酒", kana: "くんしゅ", romaji: "Kunshu", speechText: "薫酒、くんしゅ",
+        desc: "代表酒款：大吟釀、吟釀、部分純米吟釀。香氣華麗奔放、酒體輕盈至中等，適飲溫度 8–12°C（使用鬱金香型酒杯）。",
+        tastingMatrix: {
+          color: "無色透明，帶有如水晶般的高光澤感，偶見極淡的檸檬黃或微青綠反光。",
+          viscosity: "酒液清澈輕盈，掛杯（酒腿）較細且滑落速度偏快，呈現絲滑水潤感。",
+          aroma: "蘋果、水梨、哈密瓜、香蕉、白桃、荔枝等果香，伴隨白花與金銀花芬芳（吟釀香）。",
+          taste: "入口圓潤帶有柔和甘甜，酸度細膩清新，中段透明感強，尾韻乾淨俐落不厚重。",
+          pairing: "【同調清淡原味與果酸】適合白身魚刺身（鯛魚、比目魚）、清蒸海鮮、冷盤生蠔、水煮蟹腳、香草沙拉，忌濃油重醬（會蓋過花果香）。"
+        }
+      },
+      {
+        id: "ssi2", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙",
+        zh: "爽酒 (軽快でなめらかなタイプ)", kanji: "爽酒", kana: "そうしゅ", romaji: "Sōshu", speechText: "爽酒、そうしゅ",
+        desc: "代表酒款：普通酒、本釀造、生酒、淡麗型純米酒。香氣內斂清爽、口感新鮮輕快，適飲溫度 5–10°C（或 40–45°C 溫飲）。",
+        tastingMatrix: {
+          color: "清澈明亮的無色透明或極淡的清透水色，無雜質，折射率高。",
+          viscosity: "酒體輕快俐落，黏稠度低，酒腿細小且消散迅速，水感明快。",
+          aroma: "青蘋果、柑橘、柚子、青草、竹葉、薄荷與淡淡的新鮮蒸米香，香氣收斂不張揚。",
+          taste: "入口清爽俐落（キレが良い），微帶清涼感與酸度，甜度克制，收結乾脆爽口。",
+          pairing: "【洗口解膩與百搭鮮味】適合天婦羅、鹽烤魚（鹽燒秋刀魚、香魚）、冷奴豆腐、枝豆、清炒時蔬、醋物及海鮮火鍋。"
+        }
+      },
+      {
+        id: "ssi3", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙",
+        zh: "醇酒 (コクのあるタイプ)", kanji: "醇酒", kana: "じゅんしゅ", romaji: "Junshu", speechText: "醇酒、じゅんしゅ",
+        desc: "代表酒款：純米酒、特別純米、生酛、山廢。米旨味飽滿厚實、口感圓潤有骨幹，適飲溫度 15–18°C 常溫或 40–55°C 燗酒。",
+        tastingMatrix: {
+          color: "清澈的淡黃色至稻草金黃色（無濾過酒款色澤更顯溫潤光澤）。",
+          viscosity: "酒體飽滿濃稠，酒淚（酒腿）粗且緩慢滑落，呈現柔滑綿密的包覆感。",
+          aroma: "蒸米、白飯、麻糬、栗子、新鮮奶油、乳酪、優格（乳酸菌）及淡淡的蕈菇木質氣息。",
+          taste: "入口甘甜與豐富旨味（Umami）交織，酸度扎實撐起骨架，中段厚實，餘韻悠長。",
+          pairing: "【同調濃郁旨味與油脂】適合醬油汁煮魚（汁煮金目鯛）、照燒雞、壽喜燒、烤牛肉、大閘蟹／蟹黃、味噌料理及奶油焗烤。"
+        }
+      },
+      {
+        id: "ssi4", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙",
+        zh: "熟酒 (熟成タイプ)", kanji: "熟酒", kana: "じゅくしゅ", romaji: "Jukushu", speechText: "熟酒、じゅくしゅ",
+        desc: "代表酒款：長期熟成酒、古酒、秘藏酒（熟成 3 年以上）。色澤深邃、香氣極度複雜醇厚，適飲溫度 15–25°C 或 40–45°C。",
+        tastingMatrix: {
+          color: "明亮的金黃色、琥珀色、深褐色至紅褐色，邊緣帶有溫暖的焦糖光暈。",
+          viscosity: "酒液濃稠厚重、油潤感強，掛杯明顯且酒腿緩慢流淌，質地如絲絨般醇厚。",
+          aroma: "乾果（無花果、葡萄乾）、焦糖、黑糖、烘烤堅果、肉桂、丁香、醬油及蜂蜜辛香。",
+          taste: "酸度圓潤融合，甘甜、微苦與深邃旨味層層疊加，結構宏大，餘韻極其持久。",
+          pairing: "【同調重口味與陳年發酵】適合東坡肉、紅燒肉、蒲燒鰻魚、北京烤鴨、陳年藍紋起司、鵝肝、黑巧克力及紹興酒系中華料理。"
+        }
+      },
+      { id: "ssi5", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "無色透明 (色澤詞彙)", kanji: "無色透明", kana: "むしょくとうめい", romaji: "Mushoku Tōmei", speechText: "無色透明、むしょくとうめい", desc: "【色澤】形容經過活性炭濾過或新鮮壓榨的清酒（多為薰酒、爽酒），外觀如山泉水般晶瑩剔透、無明顯黃色調。" },
+      { id: "ssi6", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "淡黃色 / 山吹色 (色澤詞彙)", kanji: "淡黄色・山吹色", kana: "たんこうしょく・やまぶきいろ", romaji: "Tankōshoku / Yamabuki-iro", speechText: "山吹色、やまぶきいろ", desc: "【色澤】「山吹色」指明亮的金黃色。常見於無濾過清酒、生酛／山廢醇酒，以及經過 1 至 3 年熟成的酒款。" },
+      { id: "ssi7", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "琥珀色 (色澤詞彙)", kanji: "琥珀色", kana: "こはくいろ", romaji: "Kohaku-iro", speechText: "琥珀色、こはくいろ", desc: "【色澤】因糖分與氨基酸產生梅納反應（Maillard Reaction）而呈現的深金棕色，是長期熟成「熟酒／古酒」的典型外觀。" },
+      { id: "ssi8", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "酒淚 / 掛杯 (濃稠度指標)", kanji: "涙・レッグ", kana: "なみだ・れっぐ", romaji: "Namida / Leg", speechText: "なみだ、レッグ", desc: "【濃稠度】搖晃酒杯後附著於杯壁並緩慢滑落的酒液痕跡（酒腿）。酒淚越粗、滑落越慢，代表酒體越濃稠、酒精或糖分萃取物越高。" },
+      { id: "ssi9", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "吟釀香 (華麗果香統稱)", kanji: "吟醸香", kana: "ぎんじょうか", romaji: "Ginjō-ka", speechText: "吟醸香、ぎんじょうか", desc: "【香氣・果香】高精米低溫發酵產生的華麗酯類果香統稱，主要由蘋果系（乙酸異戊酯）與哈密瓜／香蕉系（己酸乙酯）構成，為「薰酒」核心特徵。" },
+      { id: "ssi10", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "蘋果・水梨香 (乙酸異戊酯)", kanji: "リンゴ・洋梨の香り", kana: "りんご・ようなしのかおり", romaji: "Ringo / Yōnashi no kaori", speechText: "リンゴと洋梨の香り", desc: "【香氣・果香】對應化學成分「乙酸異戊酯（酢酸イソアミル）」。表現為青蘋果、富士蘋果與水梨般清新爽朗的果香。" },
+      { id: "ssi11", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "哈密瓜・香蕉香 (己酸乙酯)", kanji: "メロン・バナナの香り", kana: "めろん・ばななのかおり", romaji: "Meron / Banana no kaori", speechText: "メロンとバナナの香り", desc: "【香氣・果香】對應化學成分「己酸乙酯（カプロン酸エチル）」。表現為熟哈密瓜、香蕉般甜美濃郁的芳醇果香。" },
+      { id: "ssi25", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "白桃・荔枝・麝香葡萄香", kanji: "白桃・ライチ・マスカットの香り", kana: "はくとう・らいち・ますかっとのかおり", romaji: "Hakutō / Raichi / Masukatto", speechText: "白桃とライチの香り", desc: "【香氣・果香】高階大吟釀常見的飽滿多汁果香，甜潤感與水潤度極高，入口常伴隨清甜果蜜聯想（薰酒代表香氣）。" },
+      { id: "ssi26", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "柑橘・柚子・酸橘香", kanji: "柑橘・柚子・すだちの香り", kana: "かんきつ・ゆず・すだちのかおり", romaji: "Kankitsu / Yuzu / Sudachi", speechText: "柑橘と柚子の香り", desc: "【香氣・果香】見於白麴釀造、高酸度現代清酒或爽酒，帶有柚子皮、檸檬、青檸與酸橘的清爽酸香，極適合搭配海鮮與炸物。" },
+      { id: "ssi27", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "青梅・梅子蜜餞香", kanji: "青梅・梅の香り", kana: "あおうめ・うめのかおり", romaji: "Aoume / Ume no kaori", speechText: "青梅の香り", desc: "【香氣・果香】常見於生酒、低精米純米酒或微熟成酒款，既有青梅的爽脆酸香，熟成後亦會轉化為醃漬梅子般的甘酸氣息。" },
+      { id: "ssi28", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "無花果・葡萄乾・蜜棗香", kanji: "イチジク・レーズン・ドライフルーツの香り", kana: "いちじく・れーずんのかおり", romaji: "Ichijiku / Rēzun", speechText: "イチジクとレーズンの香り", desc: "【香氣・果香】「熟酒」與長期低溫熟成酒的標誌性果乾香氣，呈現濃縮果糖、蜜餞與陳年港口酒般的深邃甜香。" },
+      { id: "ssi12", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "白花・金銀花・百合香", kanji: "白い花・スイカズラの香り", kana: "しろいはな・すいかずらのかおり", romaji: "Shiroi hana no kaori", speechText: "白い花の香り", desc: "【香氣・花草】用來形容薰酒或優雅純米吟釀中如百合、茉莉、金銀花般的清雅白花芬芳，顯得高潔細膩。" },
+      { id: "ssi29", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "金木犀 (桂花)・蜂蜜花香", kanji: "金木犀・蜂蜜の香り", kana: "きんもくせい・はちみつのかおり", romaji: "Kinmokusei / Hachimitsu", speechText: "金木犀と蜂蜜の香り", desc: "【香氣・花草】形容經過 1–2 年低溫熟成的吟釀酒或秋あがり，果香與花香融合出宛如秋日桂花與百花蜜的溫潤甜香。" },
+      { id: "ssi30", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "竹葉・青草・新綠香", kanji: "笹の葉・青草・新緑の香り", kana: "ささのは・あおくさのかおり", romaji: "Sasa no ha / Aokusa", speechText: "笹の葉と新緑の香り", desc: "【香氣・草本】「爽酒」與新鮮生酒的典型植物香氣，帶有剛割下的青草、竹葉與春日山林新綠的清涼感。" },
+      { id: "ssi31", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "薄荷・草本・礦物清涼感", kanji: "ミント・ハーブ・ミネラル香", kana: "みんと・はーぶ・みねらるこう", romaji: "Minto / Hābu / Mineraru", speechText: "ミントとハーブの香り", desc: "【香氣・草本】形容冷酒入口前散發的薄荷葉、紫蘇、迷迭香與山泉礦石般的冷冽通透氣息。" },
+      { id: "ssi32", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "杉木・檜木・木桶香", kanji: "杉・檜・木香", kana: "すぎ・ひのき・きが", romaji: "Sugi / Hinoki / Kiga", speechText: "杉と檜の香り", desc: "【香氣・木質】源自「木桶仕込（木桶發酵）」或「樽酒（杉木桶貯藏）」，帶有日本吉野杉與檜木的森林木質清香。" },
+      { id: "ssi13", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "蒸米・白飯香", kanji: "蒸し米・炊きたてのご飯の香り", kana: "むしまい・たきたてのごはんのかおり", romaji: "Mushimai no kaori", speechText: "蒸し米の香り", desc: "【香氣・穀物】「醇酒」最具代表性的原料穀物香，令人聯想到剛蒸好的糯米、熱白飯的溫暖甜香。" },
+      { id: "ssi33", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "麻糬・米糠・米粉香", kanji: "餅・米ぬか・上新粉の香り", kana: "もち・こめぬかのかおり", romaji: "Mochi / Komenuka", speechText: "餅と米ぬかの香り", desc: "【香氣・穀物】常見於低精米純米酒或濁酒，帶有搗麻糬、米漿與炒米糠的樸實穀物厚實香氣。" },
+      { id: "ssi34", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "栗子・烤地瓜・白豆沙香", kanji: "栗・焼き芋・白あんの香り", kana: "くり・やきいも・しろあんのかおり", romaji: "Kuri / Yakiimo / Shiroan", speechText: "栗と焼き芋の香り", desc: "【香氣・穀物】見於雄町酒米釀造的醇酒或溫熱後的「燗酒」，澱粉甜感轉化為糖炒栗子與烤番薯般的溫馨香氣。" },
+      { id: "ssi14", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "乳酸・優格香", kanji: "乳酸・ヨーグルトの香り", kana: "にゅうさん・よーぐるとのかおり", romaji: "Nyūsan / Yōguruto", speechText: "乳酸とヨーグルトの香り", desc: "【香氣・發酵】常見於生酛、山廢或菩提酛酒款（醇酒類），帶有優格、養樂多或酸奶油的柔和乳香。" },
+      { id: "ssi35", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "新鮮奶油・乳酪・白巧克力香", kanji: "生クリーム・チーズ・ホワイトチョコの香り", kana: "なまくりーむ・ちーずのかおり", romaji: "Nama Kurīmu / Chīzu", speechText: "生クリームとチーズの香り", desc: "【香氣・發酵】生酛、山廢或無濾過原酒常出現的濃郁乳脂香氣，帶有鮮奶油、馬斯卡彭起司與白可可脂的圓潤感。" },
+      { id: "ssi36", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "蕈菇・乾香菇・森林腐葉香", kanji: "キノコ・干し椎茸の香り", kana: "きのこ・ほししいたけのかおり", romaji: "Kinoko / Hoshi-shiitake", speechText: "キノコと干し椎茸の香り", desc: "【香氣・熟成】熟成醇酒與熟酒常見的鮮味（Umami）指標香氣，如同松茸、牛肝菌與乾香菇的深層大地氣息。" },
+      { id: "ssi37", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "白胡椒・肉桂・丁香辛香", kanji: "白胡椒・シナモン・クローブの香り", kana: "しろこしょう・しなもん・くろーぶのかおり", romaji: "Shirokoshō / Shinamon / Kurōbu", speechText: "シナモンとクローブの香り", desc: "【香氣・辛香】生酛系清酒或中長期熟成酒特有的香料層次，帶來白胡椒的微辛感與肉桂、丁香的溫暖木質辛香。" },
+      { id: "ssi15", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "焦糖・烘烤堅果香", kanji: "カラメル・ナッツの香り", kana: "からめる・なっつのかおり", romaji: "Karameru / Nattsu", speechText: "カラメルとナッツの香り", desc: "【香氣・熟成】「熟酒」的核心香氣描述，包含焦糖、烘焙杏仁、核桃、榛果及咖啡豆的深邃熟成氣息。" },
+      { id: "ssi38", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "黑糖・楓糖・太妃糖香", kanji: "黒糖・メープルシロップの香り", kana: "こくとう・めーぷるしろっぷのかおり", romaji: "Kokutō / Mēpuru", speechText: "黒糖とメープルシロップの香り", desc: "【香氣・熟成】長期熟成古酒或貴釀酒常見的濃郁糖蜜香氣，帶有沖繩黑糖、楓糖漿與太妃糖的醇厚甜香。" },
+      { id: "ssi39", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "醬油・味噌・紹興酒香", kanji: "醤油・味噌・紹興酒の香り", kana: "しょうゆ・みそ・しょうこうしゅのかおり", romaji: "Shōyu / Miso / Shōkōshu", speechText: "醤油と味噌の香り", desc: "【香氣・熟成】常溫長期熟成的「熟酒／古酒」因氨基酸高度融合而產生的發酵調味料香氣，與中華料理極為契合。" },
+      { id: "ssi16", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "老香 / 熟成香", kanji: "老香・熟成香", kana: "ひねか・じゅくせいか", romaji: "Hineka / Jukuseika", speechText: "ひねか、熟成香", desc: "【香氣・熟成】指清酒經過陳年或受高溫光線影響產生的複雜陳釀氣息；正面評價陳年魅力時稱為「熟成香」，負面劣化則稱「老香」。" },
+      { id: "ssi17", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "淡麗 (輕盈清澈口感)", kanji: "淡麗", kana: "たんれい", romaji: "Tanrei", speechText: "淡麗、たんれい", desc: "【味道／酒體】形容酒體輕盈、雜味極少、口感爽快清澈，與「濃醇」相對，多用於形容爽酒或新潟系清酒。" },
+      { id: "ssi18", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "濃醇 (飽滿厚實口感)", kanji: "濃醇", kana: "のうじゅん", romaji: "Nōjun", speechText: "濃醇、のうじゅん", desc: "【味道／酒體】形容酒體厚實、米旨味與萃取物豐富、風味濃郁飽滿，多用於形容醇酒、原酒或熟酒。" },
+      { id: "ssi19", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "甘口 (甜潤口感)", kanji: "甘口", kana: "あまくち", romaji: "Amakuchi", speechText: "甘口、あまくち", desc: "【味道】殘留糖分較高或酸度較低，入口能感受到明顯米甜味與圓潤感（日本酒度多為負值）。" },
+      { id: "ssi20", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "辛口 (乾爽俐落口感)", kanji: "辛口", kana: "からくち", romaji: "Karakuchi", speechText: "辛口、からくち", desc: "【味道】並非「辣味」，而是指糖分發酵徹底、甜味少、口感乾爽銳利且收尾快（日本酒度多為正值）。" },
+      { id: "ssi21", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "旨味 (鮮美醇厚感)", kanji: "旨味", kana: "うまみ", romaji: "Umami", speechText: "旨味、うまみ", desc: "【味道】源自米蛋白質分解出的氨基酸（麩胺酸等），帶來圓潤、飽滿、能與料理鮮味共鳴的深層美味。" },
+      { id: "ssi22", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "收結俐落 (尾韻乾脆)", kanji: "キレが良い", kana: "きれがよい", romaji: "Kire ga yoi", speechText: "キレが良い", desc: "【尾韻】形容清酒吞嚥後，甜味與酒感在口中迅速消散、不留黏膩感，是品飲評估中極重要的正面讚美詞。" },
+      { id: "ssi23", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "圓潤滑順 (質地柔和)", kanji: "まろやか", kana: "まろやか", romaji: "Maroyaka", speechText: "まろやか", desc: "【觸感／味道】形容酒精刺激感與酸味稜角已被時間或低溫熟成磨平，入口如絲綢般溫柔滑順（常見於冷卸酒、醇酒）。" },
+      { id: "ssi24", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "複雜有層次 (多維風味)", kanji: "複雑味・奥行きがある", kana: "ふくざつみ・おくゆきがある", romaji: "Fukuzatsumi / Okuyuki", speechText: "複雑味、奥行きがある", desc: "【味道結構】形容酸、甜、苦、澀、旨五味與陳年香氣在口中隨溫度變化層層展開，具備深邃立體感（熟酒與生酛常見）。" },
+      { id: "ssi40", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "同調搭配 (風味呼應)", kanji: "同調", kana: "どうちょう", romaji: "Dōchō", speechText: "同調、どうちょう", desc: "【配餐原則】讓清酒與料理的「香氣濃淡、酒體輕重、風味調性」保持一致。例如：清淡刺身配薰酒／爽酒；濃郁醬燒配醇酒／熟酒。" },
+      { id: "ssi41", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "對比 / 中和搭配 (互補平衡)", kanji: "対比・中和", kana: "たいひ・ちゅうわ", romaji: "Taihi / Chūwa", speechText: "対比と中和", desc: "【配餐原則】利用酒的酸度或清爽感去平衡食物的油膩或重口味（如爽酒解天婦羅油膩、高酸白麴酒配炸雞），或用甜潤貴釀酒配鹹香起司。" },
+      { id: "ssi42", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "去腥洗口 (刷新味蕾)", kanji: "生臭さを消す・口中をリフレッシュ", kana: "なまぐささをけす", romaji: "Namagusa-sa o kesu", speechText: "口中をリフレッシュする", desc: "【配餐功能】清酒不含單寧且富含氨基酸，不會與海鮮鐵質產生腥味，反而能洗淨口腔油脂並帶出魚貝甘甜（爽酒與純米酒尤佳）。" },
+      { id: "ssi43", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "相乘效果 (鮮味倍增)", kanji: "相乗効果", kana: "そうじょうこうか", romaji: "Sōjō Kōka", speechText: "相乗効果、そうじょうこうか", desc: "【配餐功能】清酒中的「麩胺酸（米旨味）」與海鮮、昆布、香菇中的「肌苷酸／鳥苷酸」結合，產生 1+1>2 的鮮味爆發感。" },
+      { id: "ssi44", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "清淡原味・白身魚料理", kanji: "薄味・素材の味・白身魚", kana: "うすあじ・そざいのあじ", romaji: "Usuaji / Sozai no aji", speechText: "薄味、素材の味", desc: "【對應食物味道】鹽味調味、清蒸、昆布漬、鯛魚／比目魚刺身等強調食材本味的料理。適合搭配不搶味的「薰酒」或「爽酒」。" },
+      { id: "ssi45", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "酸味・醋物・柑橘調味料理", kanji: "酸味・酢の物・柑橘系", kana: "さんみ・すのもの・かんきつけい", romaji: "Sanmi / Sunomono", speechText: "酸味、酢の物", desc: "【對應食物味道】醋漬海鮮、橙醋（ポン酢）火鍋、擠檸檬汁的烤魚。適合搭配酸度明亮的「爽酒」或現代果酸型純米吟釀（酸度同調）。" },
+      { id: "ssi46", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "濃厚醬汁・油脂豐富料理", kanji: "濃い味付け・脂っこい料理", kana: "こいあじつけ・あぶらっこいりょうり", romaji: "Koi ajitsuke / Aburakkoi", speechText: "濃い味付け、脂っこい料理", desc: "【對應食物味道】醬油紅燒（汁煮）、照燒、壽喜燒、和牛燒肉、東坡肉。需以酒體飽滿的「醇酒（燗酒）」或「熟酒」承接厚重醬汁與油脂。" },
+      { id: "ssi47", cat: "tasting", categoryName: "SSI 四大分類與品鑑詞彙", zh: "鮮味濃厚・發酵・甲殼類料理", kanji: "旨味の強い料理・発酵食品・甲殻類", kana: "うまみのつよいりょうり", romaji: "Umami no tsuyoi ryōri", speechText: "旨味の強い料理", desc: "【對應食物味道】大閘蟹、蟹黃、海膽、烏魚子、味噌料理、陳年乳酪。與氨基酸度高的「醇酒（生酛／山廢）」或「熟酒」產生極致鮮味共鳴。" },
+
+      // 9. 20大銷量清酒酒款 (20 - 日本國民銷量與出口王者)
+      { id: "b1", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "白鶴 (銷量榜首・兵庫灘五鄉)", kanji: "白鶴", kana: "はくつる", romaji: "Hakutsuru", speechText: "白鶴、はくつる", desc: "【白鶴酒造｜兵庫縣】長年穩居日本清酒總銷售額與出荷量龍頭。代表作「白鶴 まる」為國民級日常餐酒，亦推出大吟釀系列，屬「爽酒／醇酒」日常經典。" },
+      { id: "b2", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "月桂冠 (伏見百年名門・出口巨頭)", kanji: "月桂冠", kana: "げっけいかん", romaji: "Gekkeikan", speechText: "月桂冠、げっけいかん", desc: "【月桂冠株式會社｜京都伏見】創立於 1637 年，以京都伏見軟水釀造出柔順甘美的「女酒」，海外市場佔有率極高，代表作「月桂冠 つき」與「鳳麟 純米大吟釀」。" },
+      { id: "b3", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "大關 (One Cup 隨手杯始祖)", kanji: "大関", kana: "おおぜき", romaji: "Ōzeki", speechText: "大関、おおぜき", desc: "【大關株式會社｜兵庫縣】創立於 1711 年，1964 年首創玻璃杯裝清酒「ワンカップ大関（One Cup）」，徹底改變日本便利店與居酒屋飲酒文化。" },
+      { id: "b4", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "松竹梅 (寶酒造・喜慶國民酒)", kanji: "松竹梅", kana: "しょうちくばい", romaji: "Shōchikubai", speechText: "松竹梅、しょうちくばい", desc: "【寶酒造｜京都伏見】日本國內出荷量常年名列前茅的國民品牌，吉祥名稱使其成為日本年節祝賀與餐飲通路主力，另有氣泡清酒「澪（MIO）」風靡全球。" },
+      { id: "b5", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "日本盛 (灘五鄉代表・晩酌定番)", kanji: "日本盛", kana: "にほんさかり", romaji: "Nihonsakari", speechText: "日本盛、にほんさかり", desc: "【日本盛株式會社｜兵庫縣】西宮市灘五鄉名門，主打平價高質的「晩酌」系列與生原酒鋁罐裝，酒風乾淨俐落，是日本家庭晚餐餐桌常客。" },
+      { id: "b6", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "獺祭 (純米大吟釀革命・出口王者)", kanji: "獺祭", kana: "だっさい", romaji: "Dassai", speechText: "獺祭、だっさい", desc: "【旭酒造／株式會社獺祭｜山口縣】以精米步合 23%（二割三分）、39%、45% 橫掃全球，全線只釀純米大吟釀，華麗哈密瓜與蘋果吟釀香是「薰酒」教科書級代表。" },
+      { id: "b7", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "菊正宗 (生酛辛口霸主・兵庫)", kanji: "菊正宗", kana: "きくまさむね", romaji: "Kikumasamune", speechText: "菊正宗、きくまさむね", desc: "【菊正宗酒造｜兵庫縣】創立於 1659 年，堅持傳統「生酛造法」釀造「男酒」淡麗辛口，是配搭刺身、壽司與關東煮的居酒屋長青冠軍。" },
+      { id: "b8", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "久保田 (淡麗辛口代名詞・新潟)", kanji: "久保田", kana: "くぼた", romaji: "Kubota", speechText: "久保田、くぼた", desc: "【朝日酒造｜新潟縣】1980 年代引領全日本「淡麗辛口」風潮的傳奇銘柄，旗下「萬壽（純米大吟釀）」、「千壽（吟釀）」、「百壽」至今仍是香港與日本餐廳必備酒單。" },
+      { id: "b9", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "八海山 (雪國清冽名酒・新潟)", kanji: "八海山", kana: "はっかいさん", romaji: "Hakkaisan", speechText: "八海山、はっかいさん", desc: "【八海釀造｜新潟縣】採用靈峰八海山超軟水「雷電樣之清水」與雪室低溫熟成技術，酒質清透如雪水、收結極度乾淨，為「爽酒」與「薰酒」暢銷典範。" },
+      { id: "b10", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "白鹿 (宮水名門・兵庫西宮)", kanji: "白鹿", kana: "はくしか", romaji: "Hakushika", speechText: "白鹿、はくしか", desc: "【辰馬本家酒造｜兵庫縣】創業於 1662 年，使用六甲山系名水「宮水」釀造，代表作「超特撰 黑松白鹿」酒體醇厚順口，冷飲與燗酒皆宜。" },
+      { id: "b11", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "黃櫻 (河童廣告・伏見名酒)", kanji: "黄桜", kana: "きざくら", romaji: "Kizakura", speechText: "黄桜、きざくら", desc: "【黃櫻株式會社｜京都伏見】以經典「河童」形象深植人心，伏見軟水釀出溫和甘甜酒質，代表作「辛口一獻」與「呑（どん）」銷量極高。" },
+      { id: "b12", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "梵 (皇室御用・福井超吟)", kanji: "梵", kana: "ぼん", romaji: "Born", speechText: "梵、ぼん", desc: "【加藤吉平商店｜福井縣】堅持純米酒與冰溫長期熟成，旗艦作「梵・超吟」屢次成為日本皇室與國宴指定用酒，深受港台高端市場喜愛。" },
+      { id: "b13", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "澤之鶴 (純米酒堅持・灘五鄉)", kanji: "沢の鶴", kana: "さわのつる", romaji: "Sawanotsuru", speechText: "沢の鶴、さわのつる", desc: "【澤之鶴株式會社｜兵庫縣】創立於 1717 年，大型酒廠中極少數專注「純米酒」釀造的酒造，代表作「米だけの酒」以高性價比純米旨味熱銷全日本。" },
+      { id: "b14", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "白雪 (清酒発祥地・伊丹老舖)", kanji: "白雪", kana: "しらゆき", romaji: "Shirayuki", speechText: "白雪、しらゆき", desc: "【小西酒造｜兵庫縣伊丹】創立於 1550 年，擁有超過 470 年歷史的日本最古老清酒品牌之一，常年名列「世界酒蔵排名」前茅。" },
+      { id: "b15", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "劍菱 (江戶傳奇・濃醇琥珀燗酒)", kanji: "剣菱", kana: "けんびし", romaji: "Kenbishi", speechText: "剣菱、けんびし", desc: "【劍菱酒造｜兵庫縣】創立於 1505 年，赤穗浪士出征前飲用的名酒。堅持山田錦與熟陳調配，酒液呈獨特金黃琥珀色，溫熱飲用米旨味爆發。" },
+      { id: "b16", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "賀茂鶴 (金箔大吟釀・廣島名門)", kanji: "賀茂鶴", kana: "かもつる", romaji: "Kamotsuru", speechText: "賀茂鶴、かもつる", desc: "【賀茂鶴酒造｜廣島縣西條】廣島吟釀酒發源名門，代表作「特製ゴールド賀茂鶴」內含櫻花瓣形金箔，因安倍晉三與奧巴馬在「數寄屋橋次郎」共飲而聲名大噪。" },
+      { id: "b17", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "一之藏 (東北名門・低酒精度發泡)", kanji: "一ノ蔵", kana: "いちのくら", romaji: "Ichinokura", speechText: "一ノ蔵、いちのくら", desc: "【株式會社一之藏｜宮城縣】東北地區銷量龍頭，代表作「無鑑査本釀造」與瓶內二次發酵氣泡清酒「すず音（鈴音）」長期暢銷。" },
+      { id: "b18", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "浦霞 (宮城代表・7號酵母原點)", kanji: "浦霞", kana: "うらかすみ", romaji: "Urakasumi", speechText: "浦霞、うらかすみ", desc: "【株式會社佐浦｜宮城縣鹽竈】吟釀酵母「協會 12 號」發祥酒藏，代表作「浦霞 禅（純米吟釀）」香氣優雅、口感圓潤，是東北地酒暢銷常勝軍。" },
+      { id: "b19", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "高清水 (秋田美酒・雪國日常酒)", kanji: "高清水", kana: "たかしみず", romaji: "Takashimizu", speechText: "高清水、たかしみず", desc: "【秋田酒類製造｜秋田縣】秋田縣市佔率最高的代表銘柄，採用當地秋田酒小町與伏流水低溫長期發酵，酒質柔和甘美。" },
+      { id: "b20", cat: "bestsellers", categoryName: "20大銷量清酒酒款", zh: "菊水 (Funaguchi 一番搾生原酒)", kanji: "菊水", kana: "きくすい", romaji: "Kikusui", speechText: "菊水、きくすい", desc: "【菊水酒造｜新潟縣】1972 年首創鋁罐裝「ふなぐち菊水一番しぼり（生原酒）」，酒精度 19% 濃醇甘美，累計銷量突破數億罐的傳奇熱銷款。" },
+
+      // 10. 20大網紅人氣酒款 (20 - SAKETIME 榜首與社群瘋搶名酒)
+      { id: "i1", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "十四代 (清酒界無冕之王・山形)", kanji: "十四代", kana: "じゅうよんだい", romaji: "Jūyondai", speechText: "十四代、じゅうよんだい", desc: "【高木酒造｜山形縣】常年稱霸 SAKETIME 全國第 1 名。開創「芳醇旨口」時代，自家培育酒未來、龍之落子、羽州譽，旗艦「龍泉、雙虹、七垂二十貫」一瓶難求。" },
+      { id: "i2", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "陽乃鳥 (新政貴釀酒・夢幻不死鳥)", kanji: "陽乃鳥", kana: "ひのとり", romaji: "Hinotori", speechText: "陽乃鳥、ひのとり", desc: "【新政酒造｜秋田縣】SAKETIME 全國第 2 名。以「生酛＋貴釀酒＋木桶仕込」釀造，兼具蜂蜜般濃郁甘甜與明亮酸度，猶如高級貴腐甜酒，社群打卡熱度極高。" },
+      { id: "i3", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "信州龜齡 (長野女杜氏奇蹟)", kanji: "信州亀齢", kana: "しんしゅうきれい", romaji: "Shinshū Kirei", speechText: "信州亀齢、しんしゅうきれい", desc: "【岡崎酒造｜長野縣】SAKETIME 全國第 3 名。由女杜氏岡崎美都里掌舵，入口如水梨與白桃般多汁透明、尾韻俐落，每逢發售即刻秒殺。" },
+      { id: "i4", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "金雀 (山口秘境・IWC世界冠軍)", kanji: "金雀", kana: "きんすずめ", romaji: "Kinsuzume", speechText: "金雀、きんすずめ", desc: "【堀江酒場｜山口縣】SAKETIME 全國第 4 名，屢奪 IWC 純米大吟釀世界冠軍。產量極少，兼具華麗果香、豐盈甜潤與清晰酸度，被譽為西日本最強新星。" },
+      { id: "i5", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "新政 No.6 (6號酵母生酒潮牌)", kanji: "新政 No.6", kana: "あらまさ なんばーしっくす", romaji: "Aramasa No.6", speechText: "新政、ナンバーシックス", desc: "【新政酒造｜秋田縣】SAKETIME 全國第 5 名。極簡數字酒標設計引領清酒潮流，分為 X-type、S-type、R-type，帶有微氣泡感與草莓優格酸甜。" },
+      { id: "i6", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "而今 (現代清酒平衡巔峰・三重)", kanji: "而今", kana: "じこん", romaji: "Jikon", speechText: "而今、じこん", desc: "【木屋正酒造｜三重縣】SAKETIME 全國第 6 名。藏元杜氏大西唯克代表作，將華麗果香、清爽酸度與米旨甘甜完美融合，「活在當下」的品牌哲學深受藏家追捧。" },
+      { id: "i7", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "電照菊 (寒菊黑馬・無濾過生原酒)", kanji: "電照菊", kana: "でんしょうぎく", romaji: "Denshōgiku", speechText: "電照菊、でんしょうぎく", desc: "【寒菊銘釀｜千葉縣】SAKETIME 全國第 7 名。每年秋季限定發售一次的無濾過生原酒，如熱帶水果與蜜瓜般多汁甜美，酒標藝術感極強。" },
+      { id: "i8", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "產土 (熊本風土・自然農法微氣泡)", kanji: "産土", kana: "うぶすな", romaji: "Ubusuna", speechText: "産土、うぶすな", desc: "【花之香酒造｜熊本縣】SAKETIME 全國第 8 名。堅持菊池川流域風土、木桶與生酛釀造，開瓶充滿活潑微氣泡與白桃酸甜，是近年爆紅現象級酒款。" },
+      { id: "i9", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "宮寒梅 (宮城銘酒・一口心動果香)", kanji: "宮寒梅", kana: "みやかんばい", romaji: "Miyakanbai", speechText: "宮寒梅、みやかんばい", desc: "【寒梅酒造｜宮城縣】SAKETIME 全國第 9 名。以「飲下第一口便令人心情愉悅」為理念，鳳梨與哈密瓜香氣飽滿卻收結乾淨，性價比極高。" },
+      { id: "i10", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "花陽浴 (埼玉夢幻・鳳梨果汁感)", kanji: "花陽浴", kana: "はなあび", romaji: "Hana-abi", speechText: "花陽浴、はなあび", desc: "【南陽釀造｜埼玉縣】SAKETIME 全國第 10 名。全系列採用袋吊或無濾過原酒工藝，以濃郁如新鮮鳳梨汁般的爆裂果香與甘甜聞名。" },
+      { id: "i11", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "總乃寒菊 (千葉人氣王・限定系列)", kanji: "総乃寒菊", kana: "ふさのかんきく", romaji: "Fusano Kankiku", speechText: "総乃寒菊、ふさのかんきく", desc: "【寒菊銘釀｜千葉縣】SAKETIME 全國第 11 名。主打千葉縣產酒米與一年只釀一次的限定作品（如 Monolith、True White），深受年輕清酒迷喜愛。" },
+      { id: "i12", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "龜之海 (長野佐久・環保名藏)", kanji: "亀の海", kana: "かめのうみ", romaji: "Kame no Umi", speechText: "亀の海、かめのうみ", desc: "【土屋酒造店｜長野縣】SAKETIME 全國第 12 名。使用千曲川伏流水與無農藥栽培酒米，口感清澈甘美且果香迷人。" },
+      { id: "i13", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "花邑 (十四代技術傳承・秋田)", kanji: "花邑", kana: "はなむら", romaji: "Hanamura", speechText: "花邑、はなむら", desc: "【兩關酒造｜秋田縣】SAKETIME 全國第 13 名。獲「十四代」高木顯統親自傳授釀造技術與酒米配方，擁有極似十四代的華麗甘美與高透明感。" },
+      { id: "i14", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "寒菊 OCEAN99 (九十九里海風系列)", kanji: "寒菊 OCEAN99", kana: "おーしゃんないんてぃないん", romaji: "Kankiku OCEAN99", speechText: "寒菊、オーシャン99", desc: "【寒菊銘釀｜千葉縣】SAKETIME 全國第 14 名。以九十九里濱四季海景為靈感（凪、星海、空海等），主打微氣泡生酒的清新海風透明感。" },
+      { id: "i15", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "冩樂 (寫樂・會津果香平衡王)", kanji: "冩樂・写楽", kana: "しゃらく", romaji: "Sharaku", speechText: "写楽、しゃらく", desc: "【宮泉銘釀｜福島縣會津若松】SAKETIME 全國第 15 名。入口宛如咬下新鮮水梨與白桃般多汁，中後段轉為俐落米旨收結，餐酒搭配極強。" },
+      { id: "i16", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "小布施 (Sogga père et fils)", kanji: "ソガペールエフィス", kana: "そがぺーるえふぃす", romaji: "Sogga père et fils", speechText: "ソガペールエフィス", desc: "【小布施酒莊｜長野縣】葡萄酒莊在冬季限定釀造的傳奇清酒，專注 1 至 6 號古典協會酵母與生酛工藝，法文酒標與NUMÉRO SIX極具收藏價值。" },
+      { id: "i17", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "三諸杉 (清酒聖地三輪山名酒)", kanji: "みむろ杉", kana: "みむろすぎ", romaji: "Mimurosugi", speechText: "みむろ杉、みむろすぎ", desc: "【今西酒造｜奈良縣三輪】位於日本清酒發祥地大神神社旁，使用三輪山伏流水釀造，以「清澈、新鮮、多汁」的果香風格走紅東京與香港。" },
+      { id: "i18", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "川中島 幻舞 (長野女杜氏夢幻作)", kanji: "川中島 幻舞", kana: "かわなかじま げんぶ", romaji: "Kawanakajima Genbu", speechText: "川中島、幻舞", desc: "【酒千藏野｜長野縣】長野縣最古老酒藏（1540 年創業），由女杜氏千野麻里子釀造，華麗蜜桃果香與柔順甜美令人一試難忘。" },
+      { id: "i19", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "あべ (阿部・新潟新派酸甜系)", kanji: "あべ", kana: "あべ", romaji: "Abe", speechText: "あべ", desc: "【阿部酒造｜新潟縣柏崎】打破新潟傳統淡麗辛口印象，以「壓倒性的美味」為目標，主打高酸度、微氣泡與如白葡萄酒般的創新風味。" },
+      { id: "i20", cat: "influencer", categoryName: "20大網紅人氣酒款", zh: "風之森 (奈良菩提酛・微氣泡先驅)", kanji: "風の森", kana: "かぜのもり", romaji: "Kaze no Mori", speechText: "風の森、かぜのもり", desc: "【油長酒造｜奈良縣】全線堅持無濾過無加水生酒，復興室町時代「菩提酛」並保留發酵碳酸氣泡，「ALPHA」系列在亞洲清酒圈人氣極高。" }
     ];
 
     // Categories Configuration
@@ -355,6 +602,10 @@
       { id: 'shibori', name: '壓榨階段與工藝', icon: 'fa-filter' },
       { id: 'equipment', name: '設備與造酒用具', icon: 'fa-gears' },
       { id: 'tour', name: '現場導覽與文化', icon: 'fa-comments' },
+      { id: 'vessels', name: '酒器與品飲器皿', icon: 'fa-wine-glass' },
+      { id: 'tasting', name: 'SSI 四大分類與品鑑詞彙', icon: 'fa-award' },
+      { id: 'bestsellers', name: '20大銷量清酒酒款', icon: 'fa-chart-line' },
+      { id: 'influencer', name: '20大網紅人氣酒款', icon: 'fa-fire-flame-curved' },
     ];
 
     // App State Management
@@ -369,6 +620,7 @@
 
     // Initialize App
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('appHeaderTitle').innerText = `清酒酒藏與品鑑字典 (${sakeGlossaryData.length}詞)`;
       renderDrawerCategories();
       updateBookmarksCountUI();
       applyFiltersAndRender();
@@ -532,7 +784,10 @@
           const matchKana = item.kana.toLowerCase().includes(searchQuery);
           const matchRomaji = item.romaji.toLowerCase().includes(searchQuery);
           const matchDesc = item.desc.toLowerCase().includes(searchQuery);
-          return matchZh || matchKanji || matchKana || matchRomaji || matchDesc;
+          const matchMatrix = item.tastingMatrix 
+            ? Object.values(item.tastingMatrix).some(val => val.toLowerCase().includes(searchQuery))
+            : false;
+          return matchZh || matchKanji || matchKana || matchRomaji || matchDesc || matchMatrix;
         }
 
         return true;
@@ -555,7 +810,7 @@
       document.getElementById('currentFilterLabel').innerText = labelText;
     }
 
-    // Render All Cards (Unrestricted List with enlarged 1.15rem text)
+    // Render All Cards
     function renderAllCards() {
       const container = document.getElementById('cardListWrapper');
       const emptyState = document.getElementById('emptyState');
@@ -572,6 +827,48 @@
         const isBookmarked = bookmarks.has(item.id);
         const itemGlobalIndex = index + 1;
         const isPlaying = playingItemId === item.id;
+
+        const illustrationHTML = item.svgKey && vesselSVGs[item.svgKey] 
+          ? `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-inner" title="${item.zh}器型示意圖">
+               ${vesselSVGs[item.svgKey]}
+             </div>` 
+          : '';
+
+        const tastingMatrixHTML = item.tastingMatrix 
+          ? `<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-slate-200/80">
+               <div class="bg-white rounded-lg p-2.5 border border-slate-200/70">
+                 <div class="text-xs font-bold text-amber-700 mb-1 flex items-center gap-1.5">
+                   <i class="fa-solid fa-eye"></i><span>色澤 (外観・色調)</span>
+                 </div>
+                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.tastingMatrix.color}</p>
+               </div>
+               <div class="bg-white rounded-lg p-2.5 border border-slate-200/70">
+                 <div class="text-xs font-bold text-sky-700 mb-1 flex items-center gap-1.5">
+                   <i class="fa-solid fa-droplet"></i><span>濃稠度 (粘性・酒腿)</span>
+                 </div>
+                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.tastingMatrix.viscosity}</p>
+               </div>
+               <div class="bg-white rounded-lg p-2.5 border border-slate-200/70">
+                 <div class="text-xs font-bold text-emerald-700 mb-1 flex items-center gap-1.5">
+                   <i class="fa-solid fa-wind"></i><span>香氣 (上立ち香・含み香)</span>
+                 </div>
+                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.tastingMatrix.aroma}</p>
+               </div>
+               <div class="bg-white rounded-lg p-2.5 border border-slate-200/70">
+                 <div class="text-xs font-bold text-rose-700 mb-1 flex items-center gap-1.5">
+                   <i class="fa-solid fa-wine-glass-empty"></i><span>味道 (味わい・余韻)</span>
+                 </div>
+                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.tastingMatrix.taste}</p>
+               </div>
+               ${item.tastingMatrix.pairing ? `
+               <div class="sm:col-span-2 bg-teal-50/70 rounded-lg p-2.5 border border-teal-200/80">
+                 <div class="text-xs font-bold text-teal-800 mb-1 flex items-center gap-1.5">
+                   <i class="fa-solid fa-utensils"></i><span>對應食物味道與配餐 (料理との相性)</span>
+                 </div>
+                 <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${item.tastingMatrix.pairing}</p>
+               </div>` : ''}
+             </div>`
+          : '';
 
         return `
           <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition relative group">
@@ -600,22 +897,25 @@
               </button>
             </div>
 
-            <!-- Card Body: Terms & Furigana -->
+            <!-- Card Body: Vessel Illustration (if any), Terms & Furigana -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <!-- Chinese Term -->
-                <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">
-                  ${item.zh}
-                </h3>
-                
-                <!-- Japanese Term with Furigana Ruby -->
-                <div class="flex items-baseline space-x-2 flex-wrap">
-                  <div class="text-xl sm:text-2xl font-bold text-navy-900 tracking-wide">
-                    ${formatFuriganaHTML(item.kanji, item.kana)}
+              <div class="flex items-center gap-3.5 min-w-0">
+                ${illustrationHTML}
+                <div class="min-w-0">
+                  <!-- Chinese Term -->
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    ${item.zh}
+                  </h3>
+                  
+                  <!-- Japanese Term with Furigana Ruby -->
+                  <div class="flex items-baseline space-x-2 flex-wrap">
+                    <div class="text-xl sm:text-2xl font-bold text-navy-900 tracking-wide">
+                      ${formatFuriganaHTML(item.kanji, item.kana)}
+                    </div>
+                    <span class="text-xs font-semibold text-amber-700 italic bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
+                      [ ${item.romaji} ]
+                    </span>
                   </div>
-                  <span class="text-xs font-semibold text-amber-700 italic bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
-                    [ ${item.romaji} ]
-                  </span>
                 </div>
               </div>
 
@@ -636,9 +936,10 @@
               </button>
             </div>
 
-            <!-- Card Explanation (Enlarged by 2 levels to 1.15rem / 18px) -->
+            <!-- Card Explanation & Optional SSI Tasting Matrix -->
             <div class="bg-slate-50/90 rounded-xl p-3.5 sm:p-4 border border-slate-200/80 font-normal">
               <p class="desc-text">${item.desc}</p>
+              ${tastingMatrixHTML}
             </div>
           </div>
         `;
