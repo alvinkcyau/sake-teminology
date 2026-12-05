@@ -43,13 +43,17 @@
       padding-top: max(0.5rem, env(safe-area-inset-top));
     }
 
-    /* Custom Scrollbar */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    /* Subtle Visible Scrollbar for Category Drawer */
+    .drawer-scrollbar::-webkit-scrollbar {
+      width: 4px;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .drawer-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 4px;
+    }
+    .drawer-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.55);
+      border-radius: 4px;
     }
 
     /* Furigana Ruby Styling */
@@ -158,20 +162,38 @@
     <div onclick="toggleCategoryDrawer(false)" class="absolute inset-0 bg-navy-950/80 backdrop-blur-sm"></div>
     
     <!-- Drawer Panel -->
-    <div id="categoryDrawerPanel" class="relative bg-navy-900 border-b border-slate-700 shadow-2xl rounded-b-3xl p-4 transform -translate-y-full transition-transform duration-300 max-w-3xl mx-auto pt-safe">
-      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+    <div id="categoryDrawerPanel" class="relative bg-navy-900 border-b border-slate-700 shadow-2xl rounded-b-3xl p-4 pb-5 transform -translate-y-full transition-transform duration-300 max-w-3xl mx-auto pt-safe">
+      <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800">
         <div class="flex items-center space-x-2">
           <i class="fa-solid fa-layer-group text-amber-400 text-sm"></i>
-          <h2 class="font-bold text-sm text-white">選擇詞彙主題分類</h2>
+          <h2 class="font-bold text-sm text-white">選擇詞彙主題分類 <span class="text-xs font-normal text-amber-400/90">(共 10 大類別)</span></h2>
         </div>
         <button onclick="toggleCategoryDrawer(false)" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- Categories Grid inside Drawer -->
-      <div id="drawerCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[65vh] overflow-y-auto no-scrollbar pr-1">
-        <!-- Dynamically rendered by JS -->
+      <!-- Scrollable Container with Bottom Fade & Scroll Cue -->
+      <div class="relative">
+        <div 
+          id="drawerCategoryGrid" 
+          onscroll="updateDrawerScrollHint()"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 max-h-[75vh] overflow-y-auto drawer-scrollbar pr-1 pb-2"
+        >
+          <!-- Dynamically rendered by JS -->
+        </div>
+
+        <!-- Dynamic Bottom Gradient & Scroll Cue (Visible only when more items exist below) -->
+        <div 
+          id="drawerScrollHint" 
+          onclick="scrollDrawerDown()"
+          class="hidden cursor-pointer absolute bottom-0 inset-x-0 pt-6 pb-1.5 bg-gradient-to-t from-navy-950 via-navy-900/95 to-transparent flex items-center justify-center rounded-b-xl"
+        >
+          <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-lg animate-bounce">
+            <i class="fa-solid fa-angles-down"></i>
+            <span>向下滑動看更多分類</span>
+          </span>
+        </div>
       </div>
     </div>
   </div>
@@ -625,6 +647,9 @@
       updateBookmarksCountUI();
       applyFiltersAndRender();
       setupScrollListener();
+      window.addEventListener('resize', () => {
+        if (isDrawerOpen) updateDrawerScrollHint();
+      });
     });
 
     // Toggle Category Drawer Overlay
@@ -639,6 +664,12 @@
         requestAnimationFrame(() => {
           overlay.classList.remove('opacity-0');
           panel.classList.remove('-translate-y-full');
+          // Auto-scroll active item into view & check scroll hint
+          const activeBtn = document.getElementById(`cat-btn-${currentCategory}`);
+          if (activeBtn) {
+            activeBtn.scrollIntoView({ block: 'nearest' });
+          }
+          updateDrawerScrollHint();
         });
       } else {
         overlay.classList.add('opacity-0');
@@ -649,7 +680,29 @@
       }
     }
 
-    // Render Drawer Category Items
+    // Check if Drawer Grid has more scrollable items below
+    function updateDrawerScrollHint() {
+      const grid = document.getElementById('drawerCategoryGrid');
+      const hint = document.getElementById('drawerScrollHint');
+      if (!grid || !hint) return;
+
+      const hasMoreBelow = grid.scrollHeight - grid.scrollTop - grid.clientHeight > 12;
+      if (hasMoreBelow) {
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    // Smooth scroll drawer down when tapping the scroll hint pill
+    function scrollDrawerDown() {
+      const grid = document.getElementById('drawerCategoryGrid');
+      if (grid) {
+        grid.scrollBy({ top: 180, behavior: 'smooth' });
+      }
+    }
+
+    // Render Drawer Category Items (Compact sizing so all 11 fit comfortably)
     function renderDrawerCategories() {
       const grid = document.getElementById('drawerCategoryGrid');
       grid.innerHTML = categories.map(cat => {
@@ -658,29 +711,30 @@
 
         return `
           <button 
+            id="cat-btn-${cat.id}"
             onclick="selectCategory('${cat.id}')"
-            class="p-3 rounded-2xl flex items-center justify-between text-left transition ${
+            class="px-3 py-2 rounded-xl flex items-center justify-between text-left transition ${
               isActive 
                 ? 'bg-amber-500 text-navy-950 font-bold shadow-lg ring-2 ring-amber-400' 
                 : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/70'
             }"
           >
-            <div class="flex items-center space-x-3 min-w-0">
-              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                 isActive ? 'bg-navy-950/20 text-navy-950' : 'bg-slate-700/60 text-amber-400'
               }">
-                <i class="fa-solid ${cat.icon} text-sm"></i>
+                <i class="fa-solid ${cat.icon} text-xs"></i>
               </div>
               <span class="text-xs sm:text-sm font-semibold truncate">${cat.name}</span>
             </div>
             
-            <div class="flex items-center space-x-2 shrink-0">
-              <span class="text-xs font-mono px-2 py-0.5 rounded-full ${
+            <div class="flex items-center space-x-1.5 shrink-0">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full ${
                 isActive ? 'bg-navy-950/20 text-navy-950 font-bold' : 'bg-slate-700 text-slate-300'
               }">
                 ${count}
               </span>
-              ${isActive ? '<i class="fa-solid fa-circle-check text-navy-950"></i>' : ''}
+              ${isActive ? '<i class="fa-solid fa-circle-check text-navy-950 text-xs"></i>' : ''}
             </div>
           </button>
         `;
